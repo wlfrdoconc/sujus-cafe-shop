@@ -5,7 +5,7 @@ import com.pluralsight.enumerations.beverages.*;
 
 public class Tea extends Beverage {
 
-    // Variables
+    // Instance variables
     private TeaType type;
     private int sweetness;
 

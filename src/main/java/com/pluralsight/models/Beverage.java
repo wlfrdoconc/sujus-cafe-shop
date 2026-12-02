@@ -9,7 +9,7 @@ import java.util.List;
 
 public abstract class Beverage extends MenuItem {
 
-    // Initialize variables
+    // Instance variables
     private Size size;
     private Temperature temperature;
     private MilkType milk;

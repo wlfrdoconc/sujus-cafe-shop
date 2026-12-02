@@ -2,15 +2,32 @@ package com.pluralsight;
 
 import com.pluralsight.enumerations.Size;
 import com.pluralsight.enumerations.beverages.*;
-import com.pluralsight.models.*;
-import com.pluralsight.enumerations.beverages.AddOnType;
+import com.pluralsight.enumerations.sandwhiches.*;
 
+import com.pluralsight.models.Coffee;
+import com.pluralsight.models.Tea;
+import com.pluralsight.models.Frappe;
+import com.pluralsight.models.Smoothie;
+import com.pluralsight.models.AddOn;
+import com.pluralsight.models.Sandwich;
+import com.pluralsight.models.Topping;
 
 public class Main {
+
     public static void main(String[] args) {
 
-        // Test Coffee
-        System.out.println("=== COFFEE TEST ===");
+        testCoffee();
+        testTea();
+        testFrappe();
+        testSmoothie();
+        testSandwich();
+
+    }
+
+    // Coffee tests
+    public static void testCoffee() {
+
+        System.out.println("\n=== COFFEE TEST ===");
 
         Coffee coffee = new Coffee(
                 CoffeeType.MOCHA,
@@ -23,7 +40,7 @@ public class Main {
         System.out.println(coffee.getDescription());
         System.out.printf("Price: $%.2f%n", coffee.getPrice());
 
-        // Test Decaf Coffee
+        // Decaf test
         System.out.println("\n=== DECAF COFFEE TEST ===");
 
         coffee.setDecaf(true);
@@ -31,7 +48,22 @@ public class Main {
         System.out.println(coffee.getDescription());
         System.out.printf("Price: $%.2f%n", coffee.getPrice());
 
-        // Test Iced Tea
+        // Streams test
+        System.out.println("\n=== COFFEE ADD-ON STREAM TEST ===");
+
+        double basePrice = coffee.getPrice();
+
+        coffee.addAddOn(new AddOn(AddOnType.values()[0], 2));
+        coffee.addAddOn(new AddOn(AddOnType.values()[1], 1));
+
+        System.out.printf("Base Price: $%.2f%n", basePrice);
+        System.out.printf("Add-On Total: $%.2f%n", coffee.getAddOnTotal());
+        System.out.printf("Final Price: $%.2f%n", coffee.getPrice());
+    }
+
+    // Tea tests
+    public static void testTea() {
+
         System.out.println("\n=== ICED TEA TEST ===");
 
         Tea icedTea = new Tea(
@@ -45,7 +77,6 @@ public class Main {
         System.out.println(icedTea.getDescription());
         System.out.printf("Price: $%.2f%n", icedTea.getPrice());
 
-        // Test Hot Tea
         System.out.println("\n=== HOT TEA TEST ===");
 
         Tea hotTea = new Tea(
@@ -59,7 +90,7 @@ public class Main {
         System.out.println(hotTea.getDescription());
         System.out.printf("Price: $%.2f%n", hotTea.getPrice());
 
-        // Test Sweetness Validation
+        // Sweetness validation
         System.out.println("\n=== SWEETNESS VALIDATION TEST ===");
 
         try {
@@ -68,7 +99,7 @@ public class Main {
             System.out.println(e.getMessage());
         }
 
-        // Test Invalid Temperature
+        // Temperature validation
         System.out.println("\n=== INVALID TEMPERATURE TEST ===");
 
         try {
@@ -86,50 +117,21 @@ public class Main {
             System.out.println(e.getMessage());
         }
 
-
-        System.out.println("\n=== COFFEE ADD-ON STREAM TEST ===");
-
-        double basePrice = coffee.getPrice();
-
-        coffee.addAddOn(new AddOn(AddOnType.values()[0], 2));
-        coffee.addAddOn(new AddOn(AddOnType.values()[1], 1));
-
-        System.out.printf("Base Price: $%.2f%n", basePrice);
-        System.out.printf("Add-On Total: $%.2f%n", coffee.getAddOnTotal());
-        System.out.printf("Final Price: $%.2f%n", coffee.getPrice());
-
+        // Streams test
         System.out.println("\n=== TEA ADD-ON STREAM TEST ===");
 
-        double teaBasePrice = icedTea.getPrice();
+        double basePrice = icedTea.getPrice();
 
         icedTea.addAddOn(new AddOn(AddOnType.values()[0], 1));
         icedTea.addAddOn(new AddOn(AddOnType.values()[1], 2));
 
-        System.out.printf("Base Price: $%.2f%n", teaBasePrice);
+        System.out.printf("Base Price: $%.2f%n", basePrice);
         System.out.printf("Add-On Total: $%.2f%n", icedTea.getAddOnTotal());
         System.out.printf("Final Price: $%.2f%n", icedTea.getPrice());
+    }
 
-        System.out.println("\n=== SMOOTHIE TEST ===");
-
-        Smoothie smoothie = new Smoothie(
-                SmoothieType.MANGO_MANIA,
-                Size.LARGE,
-                MilkType.values()[0]
-        );
-
-        System.out.println(smoothie.getDescription());
-        System.out.printf("Price: $%.2f%n", smoothie.getPrice());
-
-        System.out.println("\n=== SMOOTHIE ADD-ON STREAM TEST ===");
-
-        double smoothieBasePrice = smoothie.getPrice();
-
-        smoothie.addAddOn(new AddOn(AddOnType.values()[0], 2));
-        smoothie.addAddOn(new AddOn(AddOnType.values()[1], 1));
-
-        System.out.printf("Base Price: $%.2f%n", smoothieBasePrice);
-        System.out.printf("Add-On Total: $%.2f%n", smoothie.getAddOnTotal());
-        System.out.printf("Final Price: $%.2f%n", smoothie.getPrice());
+    // Frappe tests
+    public static void testFrappe() {
 
         System.out.println("\n=== FRAPPE TEST ===");
 
@@ -142,17 +144,19 @@ public class Main {
         System.out.println(frappe.getDescription());
         System.out.printf("Price: $%.2f%n", frappe.getPrice());
 
+        // Streams test
         System.out.println("\n=== FRAPPE ADD-ON STREAM TEST ===");
 
-        double frappeBasePrice = frappe.getPrice();
+        double basePrice = frappe.getPrice();
 
         frappe.addAddOn(new AddOn(AddOnType.values()[0], 2));
         frappe.addAddOn(new AddOn(AddOnType.values()[1], 1));
 
-        System.out.printf("Base Price: $%.2f%n", frappeBasePrice);
+        System.out.printf("Base Price: $%.2f%n", basePrice);
         System.out.printf("Add-On Total: $%.2f%n", frappe.getAddOnTotal());
         System.out.printf("Final Price: $%.2f%n", frappe.getPrice());
 
+        // Size validation
         System.out.println("\n=== INVALID FRAPPE SIZE TEST ===");
 
         try {
@@ -167,7 +171,35 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+    }
 
+    // Smoothie tests
+    public static void testSmoothie() {
+
+        System.out.println("\n=== SMOOTHIE TEST ===");
+
+        Smoothie smoothie = new Smoothie(
+                SmoothieType.MANGO_MANIA,
+                Size.LARGE,
+                MilkType.values()[0]
+        );
+
+        System.out.println(smoothie.getDescription());
+        System.out.printf("Price: $%.2f%n", smoothie.getPrice());
+
+        // Streams test
+        System.out.println("\n=== SMOOTHIE ADD-ON STREAM TEST ===");
+
+        double basePrice = smoothie.getPrice();
+
+        smoothie.addAddOn(new AddOn(AddOnType.values()[0], 2));
+        smoothie.addAddOn(new AddOn(AddOnType.values()[1], 1));
+
+        System.out.printf("Base Price: $%.2f%n", basePrice);
+        System.out.printf("Add-On Total: $%.2f%n", smoothie.getAddOnTotal());
+        System.out.printf("Final Price: $%.2f%n", smoothie.getPrice());
+
+        // Size validation
         System.out.println("\n=== INVALID SMOOTHIE SIZE TEST ===");
 
         try {
@@ -182,6 +214,72 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+    }
 
+    // Sandwich tests
+    public static void testSandwich() {
+
+        System.out.println("\n=== SANDWICH TEST ===");
+
+        Sandwich sandwich = new Sandwich(
+                "Custom Sandwich",
+                Size.MEDIUM,
+                BreadType.SOURDOUGH,
+                true,
+                IncludedSideType.CHIPS
+        );
+
+        sandwich.addTopping(new Topping(ToppingType.LETTUCE, 1));
+        sandwich.addTopping(new Topping(ToppingType.TOMATO, 1));
+        sandwich.addTopping(new Topping(ToppingType.EXTRA_BACON, 1));
+        sandwich.addTopping(new Topping(ToppingType.EXTRA_CHEESE, 1));
+
+        System.out.println(sandwich.getDescription());
+        System.out.printf("Base Price: $%.2f%n", sandwich.getBasePrice());
+        System.out.printf("Topping Total: $%.2f%n", sandwich.getToppingTotal());
+        System.out.printf("Final Price: $%.2f%n", sandwich.getPrice());
+
+        // Size test
+        System.out.println("\n=== SANDWICH SIZE TEST ===");
+
+        for (Size size : Size.values()) {
+            sandwich.setSize(size);
+
+            System.out.printf("%s: $%.2f%n",
+                    size, sandwich.getBasePrice());
+        }
+
+        // Topping management test
+        System.out.println("\n=== TOPPING STREAM TEST ===");
+
+        sandwich.setSize(Size.MEDIUM);
+
+        Topping extraBacon = new Topping(ToppingType.EXTRA_BACON, 2);
+
+        sandwich.addTopping(extraBacon);
+
+        System.out.printf("Updated Topping Total: $%.2f%n",
+                sandwich.getToppingTotal());
+
+        System.out.printf("Updated Sandwich Price: $%.2f%n",
+                sandwich.getPrice());
+
+        sandwich.removeTopping(extraBacon);
+
+        System.out.printf("Price After Removal: $%.2f%n",
+                sandwich.getPrice());
+
+        // Included side test
+        System.out.println("\n=== INCLUDED SIDE TEST ===");
+
+        sandwich.setIncludedSide(IncludedSideType.PICKLE);
+
+        System.out.printf("Price with Pickle: $%.2f%n",
+                sandwich.getPrice());
+
+        sandwich.setIncludedSide(IncludedSideType.NONE);
+
+        System.out.printf("Price without Side: $%.2f%n",
+                sandwich.getPrice());
     }
 }

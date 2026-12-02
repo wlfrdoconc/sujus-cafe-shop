@@ -3,7 +3,7 @@ package com.pluralsight.models;
 // We set MenuItem to be an abstract class to make specific items
 public abstract class MenuItem {
 
-    // Initialize variable
+    // Instance variable
     private String name;
 
     // Constructor

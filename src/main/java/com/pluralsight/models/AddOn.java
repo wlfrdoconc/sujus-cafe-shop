@@ -4,7 +4,7 @@ import com.pluralsight.enumerations.beverages.AddOnType;
 
 public class AddOn {
 
-    // Initialize variables
+    // Instance variables
     private final AddOnType type;
     private final int quantity;
 

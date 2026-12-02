@@ -5,7 +5,7 @@ import com.pluralsight.enumerations.beverages.*;
 
 public class Smoothie extends Beverage {
 
-    // Initialize variables
+    // Instance variables
     private SmoothieType type;
 
     // Parameterized constructor

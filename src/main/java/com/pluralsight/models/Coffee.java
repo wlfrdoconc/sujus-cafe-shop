@@ -7,7 +7,7 @@ import com.pluralsight.enumerations.beverages.CoffeeType;
 
 public class Coffee extends Beverage {
 
-    // Initialize variables
+    // Instance variables
     private CoffeeType type;
     private boolean decaf;
 
