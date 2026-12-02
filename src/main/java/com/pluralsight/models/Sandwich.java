@@ -80,6 +80,11 @@ public class Sandwich extends MenuItem {
     // 4. Topping management
     // Create addTopping() to add a topping.
     public void addTopping(Topping topping) {
+        // Prevent null objects from entering add-ons list
+        if (topping == null) {
+            throw new IllegalArgumentException("Topping cannot be null");
+        }
+
         toppings.add(topping);
     }
 

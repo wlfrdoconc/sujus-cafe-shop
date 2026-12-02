@@ -56,6 +56,11 @@ public abstract class Beverage extends MenuItem {
     }
 
     public void addAddOn(AddOn addOn) {
+        // Prevent null objects from entering add-ons list
+        if (addOn == null) {
+            throw new IllegalArgumentException("Add-on cannot be null");
+        }
+
         addOns.add(addOn);
     }
 
