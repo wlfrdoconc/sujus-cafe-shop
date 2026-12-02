@@ -9,6 +9,7 @@ public class Tea extends Beverage {
     private TeaType type;
     private int sweetness;
 
+    // Parameterized constructor
     public Tea(TeaType type, Size size,
                Temperature temperature, MilkType milk,
                int sweetness) {

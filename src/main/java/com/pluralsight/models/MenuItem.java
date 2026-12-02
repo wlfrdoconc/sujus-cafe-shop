@@ -2,6 +2,8 @@ package com.pluralsight.models;
 
 // We set MenuItem to be an abstract class to make specific items
 public abstract class MenuItem {
+
+    // Initialize variable
     private String name;
 
     // Constructor
@@ -9,7 +11,7 @@ public abstract class MenuItem {
         this.name = name;
     }
 
-    // Getter
+    // Getters and setters
     public String getName() {
         return name;
     }

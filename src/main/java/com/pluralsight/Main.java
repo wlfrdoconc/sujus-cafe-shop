@@ -2,9 +2,7 @@ package com.pluralsight;
 
 import com.pluralsight.enumerations.Size;
 import com.pluralsight.enumerations.beverages.*;
-import com.pluralsight.models.Coffee;
-import com.pluralsight.models.Tea;
-import com.pluralsight.models.AddOn;
+import com.pluralsight.models.*;
 import com.pluralsight.enumerations.beverages.AddOnType;
 
 
@@ -110,6 +108,80 @@ public class Main {
         System.out.printf("Base Price: $%.2f%n", teaBasePrice);
         System.out.printf("Add-On Total: $%.2f%n", icedTea.getAddOnTotal());
         System.out.printf("Final Price: $%.2f%n", icedTea.getPrice());
+
+        System.out.println("\n=== SMOOTHIE TEST ===");
+
+        Smoothie smoothie = new Smoothie(
+                SmoothieType.MANGO_MANIA,
+                Size.LARGE,
+                MilkType.values()[0]
+        );
+
+        System.out.println(smoothie.getDescription());
+        System.out.printf("Price: $%.2f%n", smoothie.getPrice());
+
+        System.out.println("\n=== SMOOTHIE ADD-ON STREAM TEST ===");
+
+        double smoothieBasePrice = smoothie.getPrice();
+
+        smoothie.addAddOn(new AddOn(AddOnType.values()[0], 2));
+        smoothie.addAddOn(new AddOn(AddOnType.values()[1], 1));
+
+        System.out.printf("Base Price: $%.2f%n", smoothieBasePrice);
+        System.out.printf("Add-On Total: $%.2f%n", smoothie.getAddOnTotal());
+        System.out.printf("Final Price: $%.2f%n", smoothie.getPrice());
+
+        System.out.println("\n=== FRAPPE TEST ===");
+
+        Frappe frappe = new Frappe(
+                FrappeType.MOCHA,
+                Size.LARGE,
+                MilkType.values()[0]
+        );
+
+        System.out.println(frappe.getDescription());
+        System.out.printf("Price: $%.2f%n", frappe.getPrice());
+
+        System.out.println("\n=== FRAPPE ADD-ON STREAM TEST ===");
+
+        double frappeBasePrice = frappe.getPrice();
+
+        frappe.addAddOn(new AddOn(AddOnType.values()[0], 2));
+        frappe.addAddOn(new AddOn(AddOnType.values()[1], 1));
+
+        System.out.printf("Base Price: $%.2f%n", frappeBasePrice);
+        System.out.printf("Add-On Total: $%.2f%n", frappe.getAddOnTotal());
+        System.out.printf("Final Price: $%.2f%n", frappe.getPrice());
+
+        System.out.println("\n=== INVALID FRAPPE SIZE TEST ===");
+
+        try {
+            Frappe mediumFrappe = new Frappe(
+                    FrappeType.MOCHA,
+                    Size.MEDIUM,
+                    MilkType.values()[0]
+            );
+
+            System.out.println(mediumFrappe.getPrice());
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println("\n=== INVALID SMOOTHIE SIZE TEST ===");
+
+        try {
+            Smoothie mediumSmoothie = new Smoothie(
+                    SmoothieType.MANGO_MANIA,
+                    Size.MEDIUM,
+                    MilkType.values()[0]
+            );
+
+            System.out.println(mediumSmoothie.getPrice());
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
 
     }
 }

@@ -9,11 +9,13 @@ import java.util.List;
 
 public abstract class Beverage extends MenuItem {
 
+    // Initialize variables
     private Size size;
     private Temperature temperature;
     private MilkType milk;
     private final List<AddOn> addOns;
 
+    // Parameterized constructor
     public Beverage(String name, Size size,
                     Temperature temperature, MilkType milk) {
         super(name);
@@ -24,6 +26,7 @@ public abstract class Beverage extends MenuItem {
         this.addOns = new ArrayList<>();
     }
 
+    // Getters and setters
     public Size getSize() {
         return size;
     }
