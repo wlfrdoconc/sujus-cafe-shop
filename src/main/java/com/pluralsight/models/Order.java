@@ -3,6 +3,8 @@ package com.pluralsight.models;
 import java.util.ArrayList;
 import java.util.List;
 
+// Order class stores customer's selected products
+// Calculates total of all the products
 public class Order {
 
     // Instance variables
