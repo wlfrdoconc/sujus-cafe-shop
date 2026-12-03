@@ -4,7 +4,7 @@ public enum SideType {
 
     // Enums
     CHEF_SALAD("Chef's Salad", 9.50),
-    CAESAR_SALAD("Caesar's Salad", 8.50),
+    CAESAR_SALAD("Caesar Salad", 8.50),
     CHICKEN_CAESAR_SALAD("Chicken Caesar Salad", 9.50);
 
     // Variables

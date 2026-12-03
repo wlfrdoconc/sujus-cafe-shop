@@ -131,7 +131,7 @@ public class Sandwich extends MenuItem {
 
         // Include sandwich size
         return getSize() + " Sandwich"
-                + "\nBread: " + getBread() // Include bread type
+                + "\nBread: " + getBread().getName() // Include bread type
                 + "\nToasted: " + (isToasted() ? "Yes" : "No") // Indicate whether the sandwich is toasted
                 + "\nToppings: " + toppingDescription // Include selected toppings
                 + "\nIncluded Side: " + getIncludedSide().getName(); // Include the selected side
