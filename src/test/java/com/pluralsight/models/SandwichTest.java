@@ -1,7 +1,7 @@
 package com.pluralsight.models;
 
 import com.pluralsight.enumerations.Size;
-import com.pluralsight.enumerations.sandwhiches.*;
+import com.pluralsight.enumerations.sandwiches.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

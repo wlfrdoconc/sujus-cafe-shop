@@ -1,6 +1,6 @@
 package com.pluralsight.models;
 
-import com.pluralsight.enumerations.sandwhiches.ToppingType;
+import com.pluralsight.enumerations.sandwiches.ToppingType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

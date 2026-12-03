@@ -1,7 +1,7 @@
 package com.pluralsight.models;
 
 import com.pluralsight.enumerations.Size;
-import com.pluralsight.enumerations.sandwhiches.*;
+import com.pluralsight.enumerations.sandwiches.*;
 
 import java.util.ArrayList;
 import java.util.List;

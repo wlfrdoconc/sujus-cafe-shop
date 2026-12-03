@@ -1,4 +1,4 @@
-package com.pluralsight.enumerations.sandwhiches;
+package com.pluralsight.enumerations.sandwiches;
 
 public enum BreadType {
 

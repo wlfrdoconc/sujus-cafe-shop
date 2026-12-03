@@ -1,6 +1,6 @@
 package com.pluralsight.models;
 
-import com.pluralsight.enumerations.sandwhiches.SideType;
+import com.pluralsight.enumerations.sandwiches.SideType;
 
 public class Side extends MenuItem{
 
