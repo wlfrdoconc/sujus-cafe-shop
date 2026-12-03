@@ -3,12 +3,22 @@ package com.pluralsight.services;
 import com.pluralsight.models.*;
 import com.pluralsight.enumerations.Size;
 import com.pluralsight.enumerations.beverages.*;
+import com.pluralsight.receipts.ReceiptWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class OrderManagerTest {
+
+    // Temporary directory automatically managed by JUnit
+    @TempDir
+    Path tempDirectory;
 
     // Instance variables
     private OrderManager orderManager;
@@ -19,7 +29,10 @@ class OrderManagerTest {
     @BeforeEach
     void setUp() {
 
-        orderManager = new OrderManager();
+        // Use a temporary directory to avoid creating actual receipts
+        ReceiptWriter receiptWriter = new ReceiptWriter(tempDirectory);
+
+        orderManager = new OrderManager(receiptWriter);
 
         coffee = new Coffee(
                 CoffeeType.MOCHA,
@@ -138,7 +151,7 @@ class OrderManagerTest {
 
     // Test completing an active order
     @Test
-    void testCheckout() {
+    void testCheckout() throws IOException {
 
         // Arrange
         orderManager.createOrder();
@@ -222,7 +235,7 @@ class OrderManagerTest {
 
     // Test starting another order after checkout
     @Test
-    void testNewOrderAfterCheckout() {
+    void testNewOrderAfterCheckout() throws IOException {
 
         // Arrange
         orderManager.createOrder();
@@ -237,5 +250,96 @@ class OrderManagerTest {
         assertEquals(0, orderManager.getCurrentOrder().getItemCount());
         assertNotSame(completedOrder, orderManager.getCurrentOrder());
         assertEquals(1, completedOrder.getItemCount());
+    }
+
+    // Receipt integration tests
+
+    // Test receipt generation during checkout
+    @Test
+    void testCheckoutGeneratesReceipt() throws IOException {
+
+        // Arrange
+        orderManager.createOrder();
+        orderManager.addItem(coffee);
+
+        // Act
+        orderManager.checkout();
+
+        // Assert
+        // Retrieve generated receipt files using Java Streams
+        try (var files = Files.list(tempDirectory)) {
+
+            var receipts = files
+                    .filter(Files::isRegularFile)
+                    .filter(file -> file.toString().endsWith(".txt"))
+                    .toList();
+
+            assertEquals(1, receipts.size());
+        }
+    }
+
+    // Test receipt contents after checkout
+    @Test
+    void testCheckoutReceiptContents() throws IOException {
+
+        // Arrange
+        orderManager.createOrder();
+        orderManager.addItem(coffee);
+        orderManager.addItem(tea);
+
+        // Act
+        orderManager.checkout();
+
+        // Retrieve the generated receipt file
+        Path receipt;
+
+        try (var files = Files.list(tempDirectory)) {
+
+            receipt = files
+                    .filter(Files::isRegularFile)
+                    .filter(file -> file.toString().endsWith(".txt"))
+                    .findFirst()
+                    .orElseThrow();
+        }
+
+        // Read the contents of the saved receipt
+        String content = Files.readString(receipt);
+
+        // Assert
+        assertTrue(content.contains(coffee.getDescription()));
+        assertTrue(content.contains(tea.getDescription()));
+        assertTrue(content.contains("Subtotal: $11.05"));
+        assertFalse(orderManager.hasActiveOrder());
+    }
+
+    // Test preserving an order when receipt generation fails
+    @Test
+    void testCheckoutReceiptFailure() throws IOException {
+
+        // Arrange
+        Path invalidDirectory = tempDirectory.resolve("invalid.txt");
+
+        // Create a file instead of a directory to simulate a writing error
+        Files.createFile(invalidDirectory);
+
+        // Initialize an order manager with an invalid receipt directory
+        ReceiptWriter invalidWriter = new ReceiptWriter(invalidDirectory);
+        OrderManager invalidManager = new OrderManager(invalidWriter);
+
+        invalidManager.createOrder();
+        invalidManager.addItem(coffee);
+
+        // Preserve a reference to the original order
+        Order originalOrder = invalidManager.getCurrentOrder();
+
+        // Act and Assert
+        assertThrows(IOException.class,
+                () -> invalidManager.checkout());
+
+        // Verify that the customer's order has not been lost
+        assertTrue(invalidManager.hasActiveOrder());
+        assertSame(originalOrder, invalidManager.getCurrentOrder());
+        assertEquals(1, invalidManager.getCurrentOrder().getItemCount());
+        assertTrue(invalidManager.getCurrentOrder().getItems().contains(coffee));
     }
 }
