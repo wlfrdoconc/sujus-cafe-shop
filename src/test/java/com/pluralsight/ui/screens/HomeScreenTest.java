@@ -11,10 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HomeScreenTest {
 
+    // Declare test objects
     private HomeScreen homeScreen;
     private ByteArrayOutputStream output;
     private PrintStream originalOut;
 
+    // Initialize objects before each test
     @BeforeEach
     void setUp() {
         homeScreen = new HomeScreen();
@@ -23,6 +25,7 @@ class HomeScreenTest {
         System.setOut(new PrintStream(output));
     }
 
+    // Restore original console output after each test
     @AfterEach
     void tearDown() {
         System.setOut(originalOut);
@@ -30,21 +33,21 @@ class HomeScreenTest {
 
     @Test
     void testDisplayCafeName() {
-        homeScreen.display();
+        homeScreen.displayScreen();
 
         assertTrue(output.toString().contains("SUJU'S CAFE SHOP"));
     }
 
     @Test
     void testDisplayNewOrderOption() {
-        homeScreen.display();
+        homeScreen.displayScreen();
 
         assertTrue(output.toString().contains("1) New Order"));
     }
 
     @Test
     void testDisplayExitOption() {
-        homeScreen.display();
+        homeScreen.displayScreen();
 
         assertTrue(output.toString().contains("0) Exit"));
     }

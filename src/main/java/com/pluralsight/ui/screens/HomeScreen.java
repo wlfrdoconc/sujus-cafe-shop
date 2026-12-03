@@ -1,8 +1,12 @@
 package com.pluralsight.ui.screens;
 
-public class HomeScreen {
+import com.pluralsight.ui.Screen;
 
-    public void display() {
+public class HomeScreen implements Screen {
+
+    // Overrides Screen's displayScreen method
+    @Override
+    public void displayScreen() {
         System.out.println("\n===== SUJU'S CAFE SHOP =====");
         System.out.println("1) New Order");
         System.out.println("0) Exit");
