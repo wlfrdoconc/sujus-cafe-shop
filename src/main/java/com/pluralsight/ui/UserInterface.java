@@ -1,0 +1,50 @@
+package com.pluralsight.ui;
+
+import com.pluralsight.services.OrderManager;
+import com.pluralsight.services.BeverageCustomizer;
+import com.pluralsight.services.SandwichCustomizer;
+
+import java.util.Scanner;
+
+// Class responsible for initializing and coordinating the user interface
+public class UserInterface {
+
+    // Shared application dependencies
+    private final Scanner scanner;
+    private final OrderManager orderManager;
+    private final BeverageCustomizer beverageCustomizer;
+    private final SandwichCustomizer sandwichCustomizer;
+
+    // Constructor
+    public UserInterface() {
+
+        // Initialize shared input handling
+        this.scanner = new Scanner(System.in);
+
+        // Initialize application services
+        this.orderManager = new OrderManager();
+        this.beverageCustomizer = new BeverageCustomizer();
+        this.sandwichCustomizer = new SandwichCustomizer();
+    }
+
+    // Method to launch the application
+    public void run() {
+
+        // Temporary welcome message until HomeScreen is implemented
+        System.out.println("Welcome to Suju's Coffee & Tea!");
+
+        // TODO: Initialize and display HomeScreen (#24)
+    }
+
+    // Method to display a horizontal separator
+    public static void printSeparator() {
+        System.out.println("========================================");
+    }
+
+    // Method to display a formatted screen title
+    public static void printTitle(String title) {
+        printSeparator();
+        System.out.println(title);
+        printSeparator();
+    }
+}
