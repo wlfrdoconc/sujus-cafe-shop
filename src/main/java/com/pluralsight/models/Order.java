@@ -1,7 +1,11 @@
 package com.pluralsight.models;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+// For receipts
+import java.time.LocalDateTime;
 
 // Order class stores customer's selected products
 // Calculates total of all the products
@@ -9,10 +13,12 @@ public class Order {
 
     // Instance variables
     private final List<MenuItem> items;
+    private final LocalDateTime orderDateTime;
 
     // Constructor
     public Order() {
         this.items = new ArrayList<>();
+        this.orderDateTime = LocalDateTime.now();
     }
 
     // Method to add an item to the order
@@ -54,5 +60,10 @@ public class Order {
     // Method to calculate the final order total
     public double getTotal() {
         return getSubtotal() + getTax();
+    }
+
+    // Method to retrieve the order date and time to show on receipts
+    public LocalDateTime getOrderDateTime() {
+        return orderDateTime;
     }
 }
