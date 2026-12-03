@@ -11,6 +11,7 @@ public class UserInterface {
 
     // Shared application dependencies
     private final Scanner scanner;
+    private final InputHelper inputHelper;
     private final OrderManager orderManager;
     private final BeverageCustomizer beverageCustomizer;
     private final SandwichCustomizer sandwichCustomizer;
@@ -20,6 +21,7 @@ public class UserInterface {
 
         // Initialize shared input handling
         this.scanner = new Scanner(System.in);
+        this.inputHelper = new InputHelper(scanner);
 
         // Initialize application services
         this.orderManager = new OrderManager();
