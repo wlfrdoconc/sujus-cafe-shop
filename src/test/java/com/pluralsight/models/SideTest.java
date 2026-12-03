@@ -1,6 +1,6 @@
 package com.pluralsight.models;
 
-import com.pluralsight.enumerations.sandwhiches.SideType;
+import com.pluralsight.enumerations.sandwiches.SideType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
