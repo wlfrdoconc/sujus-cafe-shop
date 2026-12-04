@@ -2,6 +2,8 @@ package com.pluralsight.ui.screens;
 
 import com.pluralsight.ui.Screen;
 
+// Need to refactor
+
 public class HomeScreen implements Screen {
 
     // Overrides Screen's displayScreen method
