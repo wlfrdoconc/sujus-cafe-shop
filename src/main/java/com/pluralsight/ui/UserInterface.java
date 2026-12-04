@@ -3,6 +3,7 @@ package com.pluralsight.ui;
 import com.pluralsight.services.OrderManager;
 import com.pluralsight.services.BeverageCustomizer;
 import com.pluralsight.services.SandwichCustomizer;
+import com.pluralsight.ui.screens.*;
 
 import java.util.Scanner;
 
@@ -32,10 +33,37 @@ public class UserInterface {
     // Method to launch the application
     public void run() {
 
-        // Temporary welcome message until HomeScreen is implemented
-        System.out.println("Welcome to Suju's Coffee & Tea!");
+        // Initialize beverage screen
+        BeverageScreen beverageScreen = new BeverageScreen(
+                inputHelper,
+                beverageCustomizer,
+                orderManager
+        );
 
-        // TODO: Initialize and display HomeScreen (#24)
+        // Initialize sandwich screen
+        SandwichScreen sandwichScreen = new SandwichScreen(
+                inputHelper,
+                sandwichCustomizer,
+                orderManager
+        );
+
+        // Initialize order screen
+        OrderScreen orderScreen = new OrderScreen(
+                inputHelper,
+                orderManager,
+                beverageScreen,
+                sandwichScreen
+        );
+
+        // Initialize home screen
+        HomeScreen homeScreen = new HomeScreen(
+                inputHelper,
+                orderManager,
+                orderScreen
+        );
+
+        // Launch the application
+        homeScreen.displayScreen();
     }
 
     // Method to display a horizontal separator
