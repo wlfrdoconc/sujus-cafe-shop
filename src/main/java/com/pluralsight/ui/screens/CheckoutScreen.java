@@ -1,14 +1,13 @@
 package com.pluralsight.ui.screens;
 
-import com.pluralsight.models.Order;
-import com.pluralsight.services.OrderManager;
 import com.pluralsight.receipts.ReceiptFormatter;
 import com.pluralsight.receipts.ReceiptWriter;
+import com.pluralsight.services.OrderManager;
+import com.pluralsight.ui.DisplayHelper;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 public class CheckoutScreen implements Screen {
 
@@ -30,55 +29,114 @@ public class CheckoutScreen implements Screen {
         this.receiptWriter = receiptWriter;
     }
 
-    // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
 
-        System.out.println("\n========== CHECKOUT ==========");
+        var order = orderManager.getCurrentOrder();
 
-        // Verify an active order exists
-        if (!orderManager.hasActiveOrder()) {
-            System.out.println("No active order.");
+        if (order == null || order.getItems().isEmpty()) {
+
+            DisplayHelper.displayError("Your order is empty.");
             return;
         }
 
-        Order order = orderManager.getCurrentOrder();
+        DisplayHelper.displayCoffeeArt();
+        DisplayHelper.displayHeader("Suju's Cafe Shop");
 
-        // Prevent checkout of an empty order
-        if (order.getItems().isEmpty()) {
-            System.out.println("Cannot checkout an empty order.");
-            return;
+        DisplayHelper.displayCentered(
+                "Established 1992", 48
+        );
+
+        DisplayHelper.displayDecorativeDivider();
+
+        System.out.println(
+                receiptFormatter.formatReceipt(order)
+        );
+
+        DisplayHelper.displayHeader("Checkout");
+
+        System.out.println(
+                "\nWould you like to complete your order?\n"
+        );
+
+        DisplayHelper.displayMenuOption(1, "✅ Confirm Order");
+        DisplayHelper.displayMenuOption(2, "Return to Order");
+        DisplayHelper.displayMenuOption(0, "❌ Cancel Order");
+
+        DisplayHelper.displayDivider();
+
+        int choice = inputHelper.getIntInRange(
+                "> Enter choice (0-2): ", 0, 2
+        );
+
+        switch (choice) {
+
+            case 1:
+                confirmOrder();
+                break;
+
+            case 2:
+                DisplayHelper.displayLoading(
+                        "Returning to order..."
+                );
+                break;
+
+            case 0:
+                DisplayHelper.displayLoading(
+                        "Cancelling order..."
+                );
+
+                orderManager.cancelOrder();
+
+                DisplayHelper.displaySuccess(
+                        "Order cancelled."
+                );
+                break;
         }
+    }
 
-        // Display the complete order summary
-        System.out.println(receiptFormatter.formatReceipt(order));
+    // Complete checkout and save receipt
+    private void confirmOrder() {
 
-        // Confirm customer checkout
-        if (!inputHelper.getYesNo("Confirm checkout?")) {
-
-            orderManager.cancelOrder();
-
-            System.out.println("Checkout cancelled.");
-            return;
-        }
+        DisplayHelper.displayLoading(
+                "🧾 Processing your order..."
+        );
 
         try {
 
-            // Generate and save the customer receipt
-            Path receiptPath = receiptWriter.writeReceipt(order);
+            var order = orderManager.getCurrentOrder();
 
-            // Complete the current order
+            receiptWriter.writeReceipt(order);
+
             orderManager.checkout();
 
-            System.out.println("Checkout completed successfully!");
-            System.out.println("Receipt saved to: " + receiptPath);
-            System.out.println("Thank you for visiting Suju's!");
+            DisplayHelper.displaySuccess(
+                    "Order completed successfully!"
+            );
+
+            DisplayHelper.displayCoffeeArt();
+
+            DisplayHelper.displayDecorativeDivider();
+
+            DisplayHelper.displayCentered(
+                    "Thank you for visiting Suju's!", 48
+            );
+
+            DisplayHelper.displayDecorativeDivider();
+
+            System.out.println(
+                    "\nReceipt saved successfully."
+            );
+
+            inputHelper.getString(
+                    "\n> Press ENTER to return to Home..."
+            );
 
         } catch (IOException e) {
 
-            // Handle receipt generation errors
-            System.out.println("Unable to save receipt.");
-            System.out.println("Please try again.");
+            DisplayHelper.displayError(
+                    "Unable to save receipt: " + e.getMessage()
+            );
         }
     }
 }

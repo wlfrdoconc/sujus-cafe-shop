@@ -1,4 +1,3 @@
-
 package com.pluralsight.ui;
 
 import java.util.Scanner;
@@ -68,50 +67,50 @@ public class DisplayHelper {
 
     public static void displayCoffeeArt() {
         System.out.println("""
-                   (  )  )
-                    ) ( (
-                  _________
-                 |         |__
-                 |  SUJU'S |  |
-                 |         |__|
-                  \\_______/
-                -------------
+                           (  )  )
+                            ) ( (
+                          _________
+                         |         |__
+                         |  SUJU'S |  |
+                         |         |__|
+                          \\_______/
+                        -------------
                 """);
     }
 
     public static void displayIcedBeverageArt() {
         System.out.println("""
-                       ||
-                    ___||___
-                   (________)
-                   | o    o |
-                   |~~~~~~~~|
-                   | SUJU'S |
-                   |~~~~~~~~|
-                   |  o   o |
-                    \\______/
+                             ||
+                          ___||___
+                         (________)
+                         | o    o |
+                         |~~~~~~~~|
+                         | SUJU'S |
+                         |~~~~~~~~|
+                         |  o   o |
+                          \\______/
                 """);
     }
 
     public static void displaySandwichArt() {
         System.out.println("""
-                    ____________
-                   /___________/|
-                  |~~~~~~~~~~~|/
-                  |===========|
-                  |~~~~~~~~~~~|
-                   \\_________/
+                          ____________
+                         /___________/|
+                        |~~~~~~~~~~~|/
+                        |===========|
+                        |~~~~~~~~~~~|
+                         \\_________/
                 """);
     }
 
     public static void displayCookieArt() {
         System.out.println("""
-                      .------.
-                    /  o   o   \\
-                   | o   o    o |
-                   |    o   o   |
-                    \\  o      o/
-                      '------'
+                            .------.
+                          /  o   o   \\
+                         | o   o    o |
+                         |    o   o   |
+                          \\  o      o/
+                            '------'
                 """);
     }
 
@@ -122,11 +121,57 @@ public class DisplayHelper {
     }
 
     public static void displayMenuOption(int number, String name, double price) {
-        System.out.printf("    (%d) %-28s $%6.2f%n", number, name, price);
+        System.out.printf(
+                "    (%2d) %-28s %8s%n",
+                number, name, String.format("$%.2f", price)
+        );
     }
 
     public static void displayTwoColumns(String left, String right) {
         System.out.printf("| %-36s | %-37s |%n", left, right);
+    }
+
+    // ==================== BOXED MENUS ====================
+
+    public static void displayBoxedHeader(String title) {
+
+        String header = title.toUpperCase();
+        int innerWidth = MENU_WIDTH - 2;
+
+        int leftPadding = Math.max(
+                0, (innerWidth - header.length()) / 2
+        );
+
+        int rightPadding = Math.max(
+                0, innerWidth - header.length() - leftPadding
+        );
+
+        System.out.println();
+
+        displayBoxedDivider();
+
+        System.out.println(
+                "|" + " ".repeat(leftPadding)
+                        + header
+                        + " ".repeat(rightPadding) + "|"
+        );
+
+        displayBoxedDivider();
+    }
+
+    public static void displayBoxedOption(int number, String name) {
+
+        String option = String.format("    (%d) %s", number, name);
+
+        System.out.printf(
+                "|%-" + (MENU_WIDTH - 2) + "s|%n", option
+        );
+    }
+
+    public static void displayBoxedDivider() {
+        System.out.println(
+                "+" + "=".repeat(MENU_WIDTH - 2) + "+"
+        );
     }
 
     // ==================== ORDER SUMMARY ====================
@@ -150,6 +195,10 @@ public class DisplayHelper {
 
     public static void displayError(String message) {
         System.out.println("\n❌ " + message);
+    }
+
+    public static void displayPrompt() {
+        System.out.print("\n> Enter your choice: ");
     }
 
     public static void waitForKey(Scanner scanner) {
