@@ -57,5 +57,36 @@ public class SandwichScreen implements Screen {
 
         // Create the customized sandwich
         Sandwich sandwich = sandwichCustomizer.customizeSandwich(size, bread, toasted, includedSide);
+
+        // Customize sandwich toppings
+        customizeToppings(sandwich);
+    }
+
+    // Topping customization
+
+    // Method to customize sandwich toppings
+    private void customizeToppings(Sandwich sandwich) {
+
+        while (inputHelper.getYesNo("\nWould you like to add a topping?")) {
+
+            System.out.println("\n========== TOPPINGS ==========");
+
+            // Select topping type
+            ToppingType type = inputHelper.selectEnum("Select topping: ", ToppingType.values());
+
+            // Select topping quantity
+            int quantity = inputHelper.getIntInRange("Enter quantity: ", 1, 10);
+
+            // Add the selected topping to the sandwich
+            sandwichCustomizer.addTopping(sandwich, type, quantity);
+
+            System.out.println("Topping added successfully!");
+
+            // Display the updated sandwich price
+            System.out.printf(
+                    "Current price: $%.2f%n",
+                    sandwich.getPrice()
+            );
+        }
     }
 }
