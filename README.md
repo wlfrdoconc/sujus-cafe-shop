@@ -1,4 +1,4 @@
-# Suju's Cafe Shop ☕･ﾟ✧
+# Suju's Cafe Shop ☕
 
 > Capstone 2: Custom Food Shop Application
 >
