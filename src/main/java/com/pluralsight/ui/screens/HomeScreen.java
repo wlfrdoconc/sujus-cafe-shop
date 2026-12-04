@@ -25,6 +25,7 @@ public class HomeScreen implements Screen {
         this.orderHistoryScreen = orderHistoryScreen;
     }
 
+
     // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
@@ -32,6 +33,8 @@ public class HomeScreen implements Screen {
         boolean running = true;
 
         while (running) {
+
+            DisplayHelper.displayLoading("Loading...");
 
             DisplayHelper.displayCoffeeArt();
             DisplayHelper.displayHeader("Suju's Cafe Shop");
