@@ -3,7 +3,7 @@ package com.pluralsight.ui.screens;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
 
-import com.pluralsight.ui.Screen;
+import com.pluralsight.services.OrderManager;
 
 // Need to refactor
 
@@ -11,10 +11,12 @@ public class HomeScreen implements Screen {
 
     // Instance variables
     private final InputHelper inputHelper;
+    private final OrderManager orderManager;
 
     // Constructor
-    public HomeScreen(InputHelper inputHelper) {
+    public HomeScreen(InputHelper inputHelper, OrderManager orderManager) {
         this.inputHelper = inputHelper;
+        this.orderManager = orderManager;
     }
 
     // Overrides Screen's displayScreen method
@@ -37,6 +39,12 @@ public class HomeScreen implements Screen {
             if (choice == 0) {
                 System.out.println("Thank you for visiting Suju's!");
                 return;
+            }
+
+            // Create a new customer order
+            if (choice == 1) {
+                orderManager.createOrder();
+                System.out.println("New order created successfully!");
             }
         }
     }
