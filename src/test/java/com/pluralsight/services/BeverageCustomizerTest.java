@@ -257,4 +257,122 @@ class BeverageCustomizerTest {
         assertEquals(5.85, coffee.getPrice(), 0.001);
         assertEquals(5.10, anotherCoffee.getPrice(), 0.001);
     }
+
+    // Test creating a Vanilla Latte
+    @Test
+    void testSignatureVanillaLatte() {
+
+        Beverage result = customizer.createSignatureBeverage(
+                SignatureBeverageType.VANILLA_LATTE,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        assertTrue(result instanceof Coffee);
+        assertEquals(1, result.getAddOns().size());
+        assertEquals(0.80, result.getAddOnTotal(), 0.001);
+
+        double expectedPrice = CoffeeType.CAFFE_LATTE.getPrice(
+                Size.MEDIUM, Temperature.HOT
+        ) + 0.80;
+
+        assertEquals(expectedPrice, result.getPrice(), 0.001);
+    }
+
+    // Test creating a Caramel Mocha
+    @Test
+    void testSignatureCaramelMocha() {
+
+        Beverage result = customizer.createSignatureBeverage(
+                SignatureBeverageType.CARAMEL_MOCHA,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        assertTrue(result instanceof Coffee);
+        assertEquals(1, result.getAddOns().size());
+
+        double expectedPrice = 5.10 +
+                new AddOn(AddOnType.CARAMEL_SYRUP, 1).getPrice();
+
+        assertEquals(expectedPrice, result.getPrice(), 0.001);
+    }
+
+    // Test creating a Dirty Chai
+    @Test
+    void testSignatureDirtyChai() {
+
+        Beverage result = customizer.createSignatureBeverage(
+                SignatureBeverageType.DIRTY_CHAI,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        assertTrue(result instanceof Tea);
+        assertEquals(1, result.getAddOns().size());
+        assertEquals(0.75, result.getAddOnTotal(), 0.001);
+
+        double expectedPrice = TeaType.CHAI_LATTE.getPrice(
+                Size.MEDIUM, Temperature.HOT
+        ) + 0.75;
+
+        assertEquals(expectedPrice, result.getPrice(), 0.001);
+    }
+
+    // Test creating an Oat Milk Matcha
+    @Test
+    void testSignatureOatMilkMatcha() {
+
+        Beverage result = customizer.createSignatureBeverage(
+                SignatureBeverageType.OAT_MILK_MATCHA,
+                Size.LARGE,
+                Temperature.ICED
+        );
+
+        assertTrue(result instanceof Tea);
+        assertEquals(MilkType.OAT, result.getMilk());
+        assertTrue(result.getAddOns().isEmpty());
+        assertEquals(5.95, result.getPrice(), 0.001);
+    }
+
+    // Test further customization of a signature beverage
+    @Test
+    void testCustomizeSignatureBeverage() {
+
+        Beverage result = customizer.createSignatureBeverage(
+                SignatureBeverageType.DIRTY_CHAI,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        double originalPrice = result.getPrice();
+
+        customizer.addAddOn(result, AddOnType.VANILLA_SYRUP, 1);
+
+        assertEquals(2, result.getAddOns().size());
+        assertEquals(originalPrice + 0.80, result.getPrice(), 0.001);
+    }
+
+    // Test independent signature beverage objects
+    @Test
+    void testIndependentSignatureBeverages() {
+
+        Beverage first = customizer.createSignatureBeverage(
+                SignatureBeverageType.DIRTY_CHAI,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        Beverage second = customizer.createSignatureBeverage(
+                SignatureBeverageType.DIRTY_CHAI,
+                Size.MEDIUM,
+                Temperature.HOT
+        );
+
+        customizer.addAddOn(first, AddOnType.VANILLA_SYRUP, 1);
+
+        assertNotSame(first, second);
+        assertEquals(2, first.getAddOns().size());
+        assertEquals(1, second.getAddOns().size());
+    }
 }

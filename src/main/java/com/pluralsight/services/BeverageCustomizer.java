@@ -26,26 +26,64 @@ public class BeverageCustomizer {
         return new Smoothie(type, size, milk);
     }
 
+    // Method to create a predefined signature beverage
+    public Beverage createSignatureBeverage(SignatureBeverageType type, Size size, Temperature temperature) {
+
+        Beverage beverage;
+
+        switch (type) {
+            case VANILLA_LATTE -> {
+                beverage = customizeCoffee(
+                        CoffeeType.CAFFE_LATTE, size, temperature,
+                        MilkType.WHOLE, false);
+
+                addAddOn(beverage, AddOnType.VANILLA_SYRUP, 1);
+            }
+
+            case CARAMEL_MOCHA -> {
+                beverage = customizeCoffee(
+                        CoffeeType.MOCHA, size, temperature,
+                        MilkType.WHOLE, false);
+
+                addAddOn(beverage, AddOnType.CARAMEL_SYRUP, 1);
+            }
+
+            case DIRTY_CHAI -> {
+                beverage = customizeTea(
+                        TeaType.CHAI_LATTE, size, temperature,
+                        MilkType.WHOLE, 100);
+
+                addAddOn(beverage, AddOnType.ESPRESSO_SHOT, 1);
+            }
+
+            case OAT_MILK_MATCHA -> {
+                beverage = customizeTea(
+                        TeaType.MATCHA_LATTE, size, temperature,
+                        MilkType.OAT, 100);
+            }
+
+            default -> throw new IllegalArgumentException(
+                    "Invalid signature beverage type");
+        }
+
+        return beverage;
+    }
+
     // Method to add a beverage add-on
     public void addAddOn(Beverage beverage, AddOnType type, int quantity) {
 
-        // Ensures beverage exists before customizing
         validateBeverage(beverage);
 
-        // Create an add-on using the selected type and quantity
         AddOn addOn = new AddOn(type, quantity);
 
-        // Add the add-on to the beverage's existing add-on list
         beverage.addAddOn(addOn);
     }
 
     // Method to remove a beverage add-on
     public void removeAddOn(Beverage beverage, AddOn addOn) {
 
-        // Ensures beverage exists before removing an add-on
         validateBeverage(beverage);
 
-        // Remove the selected add-on from the beverage
         beverage.removeAddOn(addOn);
     }
 

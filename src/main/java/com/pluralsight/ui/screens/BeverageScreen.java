@@ -37,12 +37,13 @@ public class BeverageScreen implements Screen {
         System.out.println("2) Add Tea");
         System.out.println("3) Add Frappe");
         System.out.println("4) Add Smoothie");
+        System.out.println("5) Add Signature Beverage");
         System.out.println("0) Go Back");
         System.out.println("==================================");
 
         // Retrieve and validate customer input
         int choice = inputHelper.getIntInRange(
-                "Select an option: ", 0, 4
+                "Select an option: ", 0, 5
         );
 
         // Return to OrderScreen
@@ -73,7 +74,9 @@ public class BeverageScreen implements Screen {
                 case 4:
                     beverage = customizeSmoothie();
                     break;
-
+                case 5:
+                    beverage = customizeSignatureBeverage();
+                    break;
                 default:
                     return;
             }
@@ -211,6 +214,33 @@ public class BeverageScreen implements Screen {
         // Create customized smoothie
         return beverageCustomizer.customizeSmoothie(
                 type, size, milk
+        );
+    }
+
+    // Method to customize a signature beverage
+    private Beverage customizeSignatureBeverage() {
+
+        System.out.println("\n========== SIGNATURE BEVERAGES ==========");
+
+        // Select signature beverage type
+        SignatureBeverageType type = inputHelper.selectEnum(
+                "Select signature beverage: ",
+                SignatureBeverageType.values()
+        );
+
+        // Select temperature
+        Temperature temperature = selectTemperature();
+
+        // Select an available size
+        Size size = selectAvailableSize(
+                selectedSize -> beverageCustomizer
+                        .createSignatureBeverage(type, selectedSize, temperature)
+                        .getPrice()
+        );
+
+        // Create signature beverage using its default recipe
+        return beverageCustomizer.createSignatureBeverage(
+                type, size, temperature
         );
     }
 
