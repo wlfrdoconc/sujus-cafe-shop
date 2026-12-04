@@ -13,6 +13,52 @@ public class SandwichCustomizer {
         return new Sandwich("Custom Sandwich", size, bread, toasted, includedSide);
     }
 
+    // Method to create a predefined signature sandwich
+    public Sandwich createSignatureSandwich(
+            SignatureSandwichType type,
+            Size size,
+            BreadType bread,
+            boolean toasted,
+            IncludedSideType includedSide) {
+
+        Sandwich sandwich = new Sandwich(
+                type.getName(), size, bread, toasted, includedSide
+        );
+
+        switch (type) {
+
+            case BACON_CLUB -> {
+                addTopping(sandwich, ToppingType.EXTRA_MEAT, 1);
+                addTopping(sandwich, ToppingType.EXTRA_BACON, 1);
+                addTopping(sandwich, ToppingType.LETTUCE, 1);
+                addTopping(sandwich, ToppingType.TOMATO, 1);
+                addTopping(sandwich, ToppingType.MAYONNAISE, 1);
+            }
+
+            case TUNA_MELT -> {
+                addTopping(sandwich, ToppingType.EXTRA_TUNA, 1);
+                addTopping(sandwich, ToppingType.EXTRA_CHEESE, 1);
+                addTopping(sandwich, ToppingType.MAYONNAISE, 1);
+            }
+
+            case BLT -> {
+                addTopping(sandwich, ToppingType.EXTRA_BACON, 1);
+                addTopping(sandwich, ToppingType.LETTUCE, 1);
+                addTopping(sandwich, ToppingType.TOMATO, 1);
+                addTopping(sandwich, ToppingType.MAYONNAISE, 1);
+            }
+
+            case VEGGIE_DELIGHT -> {
+                addTopping(sandwich, ToppingType.EXTRA_AVOCADO, 1);
+                addTopping(sandwich, ToppingType.LETTUCE, 1);
+                addTopping(sandwich, ToppingType.TOMATO, 1);
+                addTopping(sandwich, ToppingType.ONION, 1);
+            }
+        }
+
+        return sandwich;
+    }
+
     // Method to add a sandwich topping
     public void addTopping(Sandwich sandwich, ToppingType type, int quantity) {
 
@@ -44,6 +90,4 @@ public class SandwichCustomizer {
             throw new IllegalArgumentException("Sandwich cannot be null");
         }
     }
-
-
 }

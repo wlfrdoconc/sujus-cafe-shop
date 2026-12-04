@@ -63,6 +63,7 @@ class SandwichScreenTest {
 
         assertTrue(result.contains("NEW SANDWICH"));
         assertTrue(result.contains("1) Customize Sandwich"));
+        assertTrue(result.contains("2) Add Signature Sandwich"));
         assertTrue(result.contains("0) Go Back"));
     }
 
@@ -138,5 +139,98 @@ class SandwichScreenTest {
 
         assertTrue(result.contains("Invalid input"));
         assertTrue(result.contains("Please enter a number between"));
+    }
+
+    // Test displaying the signature sandwich menu
+    @Test
+    void testDisplaySignatureSandwichMenu() {
+
+        SandwichScreen screen = createScreen(
+                "2\n1\n1\n1\nY\n1\nN\nN\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("SIGNATURE SANDWICHES"));
+        assertTrue(result.contains("SANDWICH SUMMARY"));
+    }
+
+    // Test adding a signature sandwich
+    @Test
+    void testAddSignatureSandwich() {
+
+        SandwichScreen screen = createScreen(
+                "2\n1\n1\n1\nY\n1\nN\nY\n"
+        );
+
+        screen.displayScreen();
+
+        assertTrue(output.toString().contains(
+                "Sandwich added successfully!"
+        ));
+
+        assertEquals(
+                1,
+                orderManager.getCurrentOrder().getItems().size()
+        );
+    }
+
+    // Test adding additional toppings to a signature sandwich
+    @Test
+    void testSignatureSandwichTopping() {
+
+        SandwichScreen screen = createScreen(
+                "2\n3\n1\n1\nY\n1\nY\n1\n2\nN\nY\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("Topping added successfully!"));
+        assertTrue(result.contains("Current price: $"));
+        assertTrue(result.contains("Sandwich added successfully!"));
+
+        assertEquals(
+                1,
+                orderManager.getCurrentOrder().getItems().size()
+        );
+    }
+
+    // Test cancelling a signature sandwich
+    @Test
+    void testCancelSignatureSandwich() {
+
+        SandwichScreen screen = createScreen(
+                "2\n1\n1\n1\nY\n1\nN\nN\n"
+        );
+
+        screen.displayScreen();
+
+        assertTrue(output.toString().contains(
+                "Sandwich order cancelled."
+        ));
+
+        assertTrue(
+                orderManager.getCurrentOrder().getItems().isEmpty()
+        );
+    }
+
+    // Test displaying signature sandwich pricing
+    @Test
+    void testDisplaySignatureSandwichPrice() {
+
+        SandwichScreen screen = createScreen(
+                "2\n2\n1\n1\nY\n1\nN\nN\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("SANDWICH SUMMARY"));
+        assertTrue(result.contains("Total: $"));
     }
 }

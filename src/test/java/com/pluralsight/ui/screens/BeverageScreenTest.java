@@ -69,6 +69,7 @@ class BeverageScreenTest {
         assertTrue(result.contains("2) Add Tea"));
         assertTrue(result.contains("3) Add Frappe"));
         assertTrue(result.contains("4) Add Smoothie"));
+        assertTrue(result.contains("5) Add Signature Beverage"));
         assertTrue(result.contains("0) Go Back"));
     }
 
@@ -235,5 +236,85 @@ class BeverageScreenTest {
 
         assertTrue(result.contains("Invalid input"));
         assertTrue(result.contains("Please enter a number between"));
+    }
+
+    // Test adding a signature beverage
+    @Test
+    void testAddSignatureBeverage() {
+
+        BeverageScreen screen = createScreen(
+                "5\n1\n1\n1\nN\nY\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("SIGNATURE BEVERAGES"));
+        assertTrue(result.contains("BEVERAGE SUMMARY"));
+        assertTrue(result.contains("Beverage added successfully!"));
+
+        assertEquals(
+                1,
+                orderManager.getCurrentOrder().getItems().size()
+        );
+    }
+
+    // Test customizing a signature beverage with additional add-ons
+    @Test
+    void testSignatureBeverageAddOn() {
+
+        BeverageScreen screen = createScreen(
+                "5\n3\n1\n1\nY\n1\n2\nN\nY\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("Add-on added successfully!"));
+        assertTrue(result.contains("Current price: $"));
+        assertTrue(result.contains("Beverage added successfully!"));
+
+        assertEquals(
+                1,
+                orderManager.getCurrentOrder().getItems().size()
+        );
+    }
+
+    // Test cancelling a signature beverage
+    @Test
+    void testCancelSignatureBeverage() {
+
+        BeverageScreen screen = createScreen(
+                "5\n1\n1\n1\nN\nN\n"
+        );
+
+        screen.displayScreen();
+
+        assertTrue(output.toString().contains(
+                "Beverage order cancelled."
+        ));
+
+        assertTrue(
+                orderManager.getCurrentOrder().getItems().isEmpty()
+        );
+    }
+
+    // Test displaying signature beverage pricing
+    @Test
+    void testDisplaySignatureBeveragePrice() {
+
+        BeverageScreen screen = createScreen(
+                "5\n1\n1\n1\nN\nN\n"
+        );
+
+        screen.displayScreen();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("SIGNATURE BEVERAGES"));
+        assertTrue(result.contains("BEVERAGE SUMMARY"));
+        assertTrue(result.contains("Total: $"));
     }
 }
