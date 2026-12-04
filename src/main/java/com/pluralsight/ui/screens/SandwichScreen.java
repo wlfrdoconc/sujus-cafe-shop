@@ -5,9 +5,9 @@ import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
 
-import com.pluralsight.ui.Screen;
-
-// Need to refactor
+import com.pluralsight.enumerations.Size;
+import com.pluralsight.enumerations.sandwiches.*;
+import com.pluralsight.models.Sandwich;
 
 public class SandwichScreen implements Screen {
 
@@ -39,5 +39,23 @@ public class SandwichScreen implements Screen {
         if (choice == 0) {
             return;
         }
+
+        // Select sandwich size
+        System.out.println("\nSelect Sandwich Size:");
+        Size size = inputHelper.selectEnum("Select size: ", Size.values());
+
+        // Select bread type
+        System.out.println("\nSelect Bread Type:");
+        BreadType bread = inputHelper.selectEnum("Select bread: ", BreadType.values());
+
+        // Select toasted option
+        boolean toasted = inputHelper.getYesNo("\nWould you like your sandwich toasted?");
+
+        // Select included side
+        System.out.println("\nSelect Included Side:");
+        IncludedSideType includedSide = inputHelper.selectEnum("Select side: ", IncludedSideType.values());
+
+        // Create the customized sandwich
+        Sandwich sandwich = sandwichCustomizer.customizeSandwich(size, bread, toasted, includedSide);
     }
 }
