@@ -1,13 +1,13 @@
 package com.pluralsight.ui.screens;
 
-import com.pluralsight.services.SandwichCustomizer;
-import com.pluralsight.services.OrderManager;
-import com.pluralsight.ui.InputHelper;
-import com.pluralsight.ui.Screen;
-
 import com.pluralsight.enumerations.Size;
 import com.pluralsight.enumerations.sandwiches.*;
 import com.pluralsight.models.Sandwich;
+import com.pluralsight.services.OrderManager;
+import com.pluralsight.services.SandwichCustomizer;
+import com.pluralsight.ui.DisplayHelper;
+import com.pluralsight.ui.InputHelper;
+import com.pluralsight.ui.Screen;
 
 public class SandwichScreen implements Screen {
 
@@ -26,129 +26,351 @@ public class SandwichScreen implements Screen {
         this.orderManager = orderManager;
     }
 
-    // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
 
-        System.out.println("\n========== NEW SANDWICH ==========");
-        System.out.println("1) Customize Sandwich");
-        System.out.println("2) Add Signature Sandwich");
-        System.out.println("0) Go Back");
+        boolean running = true;
+
+        while (running) {
+
+            DisplayHelper.displaySandwichArt();
+            DisplayHelper.displayHeader("Add Sandwich");
+
+            System.out.println("\nWhat would you like to order?\n");
+
+            DisplayHelper.displayMenuOption(
+                    1, "⭐ Signature Sandwiches");
+
+            DisplayHelper.displayMenuOption(
+                    2, "🥪 Custom Sandwich");
+
+            System.out.println();
+
+            DisplayHelper.displayMenuOption(
+                    0, "Return to Order");
+
+            displayCurrentTotal();
+
+            int choice = inputHelper.getIntInRange(
+                    "> Enter choice (0-2): ", 0, 2);
+
+            try {
+
+                switch (choice) {
+
+                    case 1:
+                        DisplayHelper.displayLoading(
+                                "Loading signature sandwiches...");
+                        addSignatureSandwich();
+                        break;
+
+                    case 2:
+                        DisplayHelper.displayLoading(
+                                "Loading sandwich customization...");
+                        addCustomSandwich();
+                        break;
+
+                    case 0:
+                        running = false;
+                        break;
+                }
+
+            } catch (IllegalArgumentException e) {
+
+                DisplayHelper.displayError(e.getMessage());
+            }
+        }
+    }
+
+    // Create a custom sandwich
+    private void addCustomSandwich() {
+
+        Size size = selectEnum(
+                "Choose Size", Size.values());
+
+        BreadType bread = selectEnum(
+                "Choose Bread", BreadType.values());
+
+        boolean toasted = selectToasted();
+
+        IncludedSideType includedSide = selectEnum(
+                "Choose Included Side",
+                IncludedSideType.values());
+
+        Sandwich sandwich = sandwichCustomizer.customizeSandwich(
+                size, bread, toasted, includedSide);
+
+        customizeToppings(sandwich);
+
+        finishSandwich(sandwich);
+    }
+
+    // Create a signature sandwich
+    private void addSignatureSandwich() {
+
+        DisplayHelper.displayBoxedHeader(
+                "Signature Sandwiches");
+
+        SignatureSandwichType[] types =
+                SignatureSandwichType.values();
+
+        for (int i = 0; i < types.length; i++) {
+
+            DisplayHelper.displayBoxedOption(
+                    i + 1, types[i].getName());
+        }
+
+        DisplayHelper.displayBoxedOption(
+                0, "Return to Sandwich Menu");
+
+        DisplayHelper.displayBoxedDivider();
 
         int choice = inputHelper.getIntInRange(
-                "Select an option: ", 0, 2
-        );
+                "> Enter choice: ", 0, types.length);
 
         if (choice == 0) {
             return;
         }
 
-        // Select signature sandwich if applicable
-        SignatureSandwichType signatureType = null;
+        SignatureSandwichType type = types[choice - 1];
 
-        if (choice == 2) {
+        Size size = selectEnum(
+                "Choose Size", Size.values());
 
-            System.out.println("\n========== SIGNATURE SANDWICHES ==========");
+        BreadType bread = selectEnum(
+                "Choose Bread", BreadType.values());
 
-            signatureType = inputHelper.selectEnum(
-                    "Select signature sandwich: ",
-                    SignatureSandwichType.values()
-            );
-        }
+        boolean toasted = selectToasted();
 
-        // Select sandwich size
-        System.out.println("\nSelect Sandwich Size:");
+        IncludedSideType includedSide = selectEnum(
+                "Choose Included Side",
+                IncludedSideType.values());
 
-        Size size = inputHelper.selectEnum(
-                "Select size: ", Size.values()
-        );
+        Sandwich sandwich = sandwichCustomizer.createSignatureSandwich(
+                type, size, bread, toasted, includedSide);
 
-        // Select bread type
-        System.out.println("\nSelect Bread Type:");
+        DisplayHelper.displayHeader("Signature Sandwich");
 
-        BreadType bread = inputHelper.selectEnum(
-                "Select bread: ", BreadType.values()
-        );
-
-        // Select toasted option
-        boolean toasted = inputHelper.getYesNo(
-                "\nWould you like your sandwich toasted?"
-        );
-
-        // Select included side
-        System.out.println("\nSelect Included Side:");
-
-        IncludedSideType includedSide = inputHelper.selectEnum(
-                "Select side: ", IncludedSideType.values()
-        );
-
-        // Create the selected sandwich
-        Sandwich sandwich;
-
-        if (choice == 1) {
-
-            sandwich = sandwichCustomizer.customizeSandwich(
-                    size, bread, toasted, includedSide
-            );
-
-        } else {
-
-            sandwich = sandwichCustomizer.createSignatureSandwich(
-                    signatureType, size, bread, toasted, includedSide
-            );
-        }
-
-        // Customize sandwich toppings
-        customizeToppings(sandwich);
-
-        // Display the completed sandwich
-        System.out.println("\n========== SANDWICH SUMMARY ==========");
         System.out.println(sandwich.getDescription());
-        System.out.printf("Total: $%.2f%n", sandwich.getPrice());
 
-        // Confirm and add the sandwich to the current order
-        if (inputHelper.getYesNo("Add sandwich to order?")) {
+        System.out.printf(
+                "Current sandwich price: $%.2f%n",
+                sandwich.getPrice());
 
-            orderManager.addItem(sandwich);
+        DisplayHelper.displayDivider();
 
-            System.out.println("Sandwich added successfully!");
+        DisplayHelper.displayMenuOption(
+                1, "Add More Toppings");
 
-        } else {
+        DisplayHelper.displayMenuOption(
+                0, "Continue");
 
-            System.out.println("Sandwich order cancelled.");
+        int customize = inputHelper.getIntInRange(
+                "> Enter choice: ", 0, 1);
+
+        if (customize == 1) {
+            customizeToppings(sandwich);
+        }
+
+        finishSandwich(sandwich);
+    }
+
+    // Select whether the sandwich is toasted
+    private boolean selectToasted() {
+
+        DisplayHelper.displayBoxedHeader(
+                "Toast Your Sandwich?");
+
+        DisplayHelper.displayBoxedOption(1, "Yes");
+        DisplayHelper.displayBoxedOption(2, "No");
+
+        DisplayHelper.displayBoxedDivider();
+
+        return inputHelper.getIntInRange(
+                "> Enter choice: ", 1, 2) == 1;
+    }
+
+    // Customize sandwich toppings
+    private void customizeToppings(Sandwich sandwich) {
+
+        boolean running = true;
+
+        ToppingType[] toppings = ToppingType.values();
+
+        while (running) {
+
+            DisplayHelper.displayWideHeader(
+                    "Customize Toppings");
+
+            DisplayHelper.displayTwoColumns(
+                    "REGULAR TOPPINGS / CONDIMENTS",
+                    "PREMIUM TOPPINGS");
+
+            DisplayHelper.displayWideDivider();
+
+            var regular = java.util.stream.IntStream
+                    .range(0, toppings.length)
+                    .filter(i -> !toppings[i].name()
+                            .startsWith("EXTRA_"))
+                    .boxed()
+                    .toList();
+
+            var premium = java.util.stream.IntStream
+                    .range(0, toppings.length)
+                    .filter(i -> toppings[i].name()
+                            .startsWith("EXTRA_"))
+                    .boxed()
+                    .toList();
+
+            int rows = Math.max(
+                    regular.size(), premium.size());
+
+            for (int i = 0; i < rows; i++) {
+
+                String left = "";
+                String right = "";
+
+                if (i < regular.size()) {
+
+                    int index = regular.get(i);
+
+                    left = String.format(
+                            "(%d) %s",
+                            index + 1,
+                            formatName(toppings[index]));
+                }
+
+                if (i < premium.size()) {
+
+                    int index = premium.get(i);
+
+                    right = String.format(
+                            "(%d) %s",
+                            index + 1,
+                            formatName(toppings[index]));
+                }
+
+                DisplayHelper.displayTwoColumns(
+                        left, right);
+            }
+
+            DisplayHelper.displayWideDivider();
+
+            DisplayHelper.displayMenuOption(
+                    0, "Finish Customization");
+
+            DisplayHelper.displayWideDivider();
+
+            System.out.printf(
+                    "Current sandwich price: $%.2f%n",
+                    sandwich.getPrice());
+
+            int choice = inputHelper.getIntInRange(
+                    "> Select topping: ", 0, toppings.length);
+
+            if (choice == 0) {
+
+                running = false;
+
+            } else {
+
+                int quantity = inputHelper.getIntInRange(
+                        "> Enter quantity: ", 1, 10);
+
+                sandwichCustomizer.addTopping(
+                        sandwich,
+                        toppings[choice - 1],
+                        quantity);
+
+                DisplayHelper.displaySuccess(
+                        "Topping added!");
+
+                System.out.printf(
+                        "Updated sandwich price: $%.2f%n",
+                        sandwich.getPrice());
+            }
         }
     }
 
-    // Method to customize sandwich toppings
-    private void customizeToppings(Sandwich sandwich) {
+    // Confirm and add sandwich to order
+    private void finishSandwich(Sandwich sandwich) {
 
-        while (inputHelper.getYesNo(
-                "\nWould you like to add a topping?")) {
+        DisplayHelper.displayHeader("Sandwich Summary");
 
-            System.out.println("\n========== TOPPINGS ==========");
+        System.out.println(sandwich.getDescription());
 
-            // Select topping type
-            ToppingType type = inputHelper.selectEnum(
-                    "Select topping: ", ToppingType.values()
-            );
+        DisplayHelper.displayDivider();
 
-            // Select topping quantity
-            int quantity = inputHelper.getIntInRange(
-                    "Enter quantity: ", 1, 10
-            );
+        System.out.printf(
+                "Sandwich price: $%.2f%n",
+                sandwich.getPrice());
 
-            // Add the selected topping to the sandwich
-            sandwichCustomizer.addTopping(
-                    sandwich, type, quantity
-            );
+        DisplayHelper.displayDivider();
 
-            System.out.println("Topping added successfully!");
+        DisplayHelper.displayMenuOption(
+                1, "✅ Confirm Sandwich");
 
-            // Display the updated sandwich price
-            System.out.printf(
-                    "Current price: $%.2f%n",
-                    sandwich.getPrice()
-            );
+        DisplayHelper.displayMenuOption(
+                0, "❌ Cancel Sandwich");
+
+        int choice = inputHelper.getIntInRange(
+                "> Enter choice: ", 0, 1);
+
+        if (choice == 1) {
+
+            DisplayHelper.displayLoading(
+                    "🥪 Adding sandwich to order...");
+
+            orderManager.addItem(sandwich);
+
+            DisplayHelper.displaySuccess(
+                    "Sandwich added to your order!");
+
+            displayCurrentTotal();
+
+        } else {
+
+            System.out.println(
+                    "\nSandwich customization cancelled.");
         }
+    }
+
+    // Generic method to select an enum option
+    private <T extends Enum<T>> T selectEnum(
+            String title, T[] values) {
+
+        DisplayHelper.displayBoxedHeader(title);
+
+        for (int i = 0; i < values.length; i++) {
+
+            DisplayHelper.displayBoxedOption(
+                    i + 1, formatName(values[i]));
+        }
+
+        DisplayHelper.displayBoxedDivider();
+
+        int choice = inputHelper.getIntInRange(
+                "> Enter choice: ", 1, values.length);
+
+        return values[choice - 1];
+    }
+
+    // Format enum names
+    private String formatName(Enum<?> value) {
+
+        return value.name().replace("_", " ");
+    }
+
+    // Display running order subtotal
+    private void displayCurrentTotal() {
+
+        var items = orderManager.getCurrentOrder().getItems();
+
+        double subtotal = items.stream()
+                .mapToDouble(item -> item.getPrice())
+                .sum();
+
+        DisplayHelper.displayOrderTotal(
+                items.size(), subtotal);
     }
 }

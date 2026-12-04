@@ -1,6 +1,7 @@
 package com.pluralsight.ui.screens;
 
 import com.pluralsight.receipts.ReceiptReader;
+import com.pluralsight.ui.DisplayHelper;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
 
@@ -22,61 +23,101 @@ public class OrderHistoryScreen implements Screen {
         this.receiptReader = receiptReader;
     }
 
-    // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
 
-        System.out.println("\n========== ORDER HISTORY ==========");
+        boolean running = true;
 
-        try {
+        while (running) {
 
-            // Retrieve saved receipts
-            List<Path> receipts = receiptReader.getReceiptFiles();
+            DisplayHelper.displayCoffeeArt();
+            DisplayHelper.displayHeader("Order History");
 
-            // Handle empty order history
-            if (receipts.isEmpty()) {
+            try {
 
-                System.out.println("No previous receipts found.");
-                return;
-            }
+                List<Path> receipts = receiptReader.getReceiptFiles();
 
-            // Display available receipts
-            for (int i = 0; i < receipts.size(); i++) {
+                DisplayHelper.displayBoxedHeader("Previous Orders");
 
-                System.out.println(
-                        (i + 1) + ") " +
-                                receipts.get(i).getFileName()
+                if (receipts.isEmpty()) {
+
+                    System.out.println("No previous orders found.");
+
+                } else {
+
+                    for (int i = 0; i < receipts.size(); i++) {
+
+                        DisplayHelper.displayBoxedOption(
+                                i + 1,
+                                receipts.get(i)
+                                        .getFileName()
+                                        .toString()
+                        );
+                    }
+                }
+
+                DisplayHelper.displayBoxedOption(
+                        0, "Return to Home"
                 );
+
+                DisplayHelper.displayBoxedDivider();
+
+                System.out.printf(
+                        "Total receipts: %d%n",
+                        receipts.size()
+                );
+
+                DisplayHelper.displayDivider();
+
+                int choice = inputHelper.getIntInRange(
+                        "> Select a receipt: ",
+                        0,
+                        receipts.size()
+                );
+
+                if (choice == 0) {
+
+                    DisplayHelper.displayLoading(
+                            "Returning to home..."
+                    );
+
+                    running = false;
+
+                } else {
+
+                    Path selectedReceipt = receipts.get(choice - 1);
+
+                    displayReceipt(selectedReceipt);
+                }
+
+            } catch (IOException e) {
+
+                DisplayHelper.displayError(
+                        "Unable to read receipts: " + e.getMessage()
+                );
+
+                running = false;
             }
-
-            System.out.println("0) Go Back");
-            System.out.println("===================================");
-
-            // Select a receipt
-            int choice = inputHelper.getIntInRange(
-                    "Select a receipt: ", 0, receipts.size()
-            );
-
-            if (choice == 0) {
-                return;
-            }
-
-            // Retrieve selected receipt
-            Path selectedReceipt = receipts.get(choice - 1);
-
-            // Display receipt contents
-            System.out.println("\n========== SAVED RECEIPT ==========");
-            System.out.println(
-                    receiptReader.readReceipt(selectedReceipt)
-            );
-            System.out.println("===================================");
-
-        } catch (IOException e) {
-
-            // Handle receipt retrieval errors
-            System.out.println(
-                    "Unable to retrieve receipt: " + e.getMessage()
-            );
         }
+    }
+
+    // Display selected receipt
+    private void displayReceipt(Path selectedReceipt) throws IOException {
+
+        DisplayHelper.displayLoading(
+                "📋 Loading receipt..."
+        );
+
+        DisplayHelper.displayHeader("Receipt Details");
+
+        System.out.println(
+                receiptReader.readReceipt(selectedReceipt)
+        );
+
+        DisplayHelper.displayDecorativeDivider();
+
+        inputHelper.getString(
+                "\n> Press ENTER to continue..."
+        );
     }
 }

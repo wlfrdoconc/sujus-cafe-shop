@@ -1,30 +1,27 @@
 package com.pluralsight.ui.screens;
 
-import com.pluralsight.models.MenuItem;
-import com.pluralsight.models.Order;
 import com.pluralsight.services.OrderManager;
+import com.pluralsight.ui.DisplayHelper;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
-
-import java.util.List;
 
 public class OrderScreen implements Screen {
 
     // Instance variables
     private final InputHelper inputHelper;
     private final OrderManager orderManager;
-    private final Screen beverageScreen;
-    private final Screen sandwichScreen;
-    private final Screen sideScreen;
-    private final Screen checkoutScreen;
+    private final BeverageScreen beverageScreen;
+    private final SandwichScreen sandwichScreen;
+    private final SideScreen sideScreen;
+    private final CheckoutScreen checkoutScreen;
 
     // Constructor
     public OrderScreen(InputHelper inputHelper,
                        OrderManager orderManager,
-                       Screen beverageScreen,
-                       Screen sandwichScreen,
-                       Screen sideScreen,
-                       Screen checkoutScreen) {
+                       BeverageScreen beverageScreen,
+                       SandwichScreen sandwichScreen,
+                       SideScreen sideScreen,
+                       CheckoutScreen checkoutScreen) {
 
         this.inputHelper = inputHelper;
         this.orderManager = orderManager;
@@ -34,167 +31,207 @@ public class OrderScreen implements Screen {
         this.checkoutScreen = checkoutScreen;
     }
 
-    // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
 
-        while (true) {
+        boolean running = true;
 
-            System.out.println("\n========== NEW ORDER ==========");
-            System.out.println("1) Add Beverage");
-            System.out.println("2) Add Sandwich");
-            System.out.println("3) Add Side");
-            System.out.println("4) View Current Order");
-            System.out.println("5) Remove Item");
-            System.out.println("6) Checkout");
-            System.out.println("0) Cancel Order");
-            System.out.println("===============================");
+        while (running && orderManager.getCurrentOrder() != null) {
 
-            // Retrieve and validate customer input
+            DisplayHelper.displayHeader("Current Order");
+
+            System.out.println("\nWhat would you like to do?\n");
+
+            DisplayHelper.displayMenuOption(1, "☕ Add Beverage");
+            DisplayHelper.displayMenuOption(2, "🥪 Add Sandwich");
+            DisplayHelper.displayMenuOption(3, "🍪 Add Side");
+            DisplayHelper.displayMenuOption(4, "📋 View Current Order");
+            DisplayHelper.displayMenuOption(5, "Remove Item");
+            DisplayHelper.displayMenuOption(6, "🧾 Checkout");
+
+            System.out.println();
+
+            DisplayHelper.displayMenuOption(0, "Cancel Order");
+
+            displayCurrentTotal();
+
             int choice = inputHelper.getIntInRange(
-                    "Select an option: ", 0, 6
+                    "> Enter choice (0-6): ", 0, 6
             );
 
-            // Navigate based on customer selection
             switch (choice) {
 
                 case 1:
+                    DisplayHelper.displayLoading(
+                            "☕ Loading beverage menu..."
+                    );
                     beverageScreen.displayScreen();
                     break;
 
                 case 2:
+                    DisplayHelper.displayLoading(
+                            "🥪 Loading sandwich menu..."
+                    );
                     sandwichScreen.displayScreen();
                     break;
 
                 case 3:
+                    DisplayHelper.displayLoading(
+                            "🍪 Loading side menu..."
+                    );
                     sideScreen.displayScreen();
                     break;
 
                 case 4:
+                    DisplayHelper.displayLoading(
+                            "📋 Loading order summary..."
+                    );
                     viewCurrentOrder();
                     break;
 
                 case 5:
-                    removeOrderItem();
+                    removeItem();
                     break;
 
                 case 6:
-                    // Navigate to checkout
-                    checkoutScreen.displayScreen();
+                    if (orderManager.getCurrentOrder()
+                            .getItems().isEmpty()) {
 
-                    // Return to HomeScreen after checkout or cancellation
-                    if (!orderManager.hasActiveOrder()) {
-                        return;
+                        DisplayHelper.displayError(
+                                "Your order is empty."
+                        );
+
+                    } else {
+
+                        DisplayHelper.displayLoading(
+                                "🧾 Loading checkout..."
+                        );
+
+                        checkoutScreen.displayScreen();
+
+                        if (orderManager.getCurrentOrder() == null) {
+                            running = false;
+                        }
                     }
-
                     break;
 
                 case 0:
-                    if (cancelOrder()) {
-                        return;
-                    }
+                    DisplayHelper.displayLoading(
+                            "Cancelling order..."
+                    );
+
+                    orderManager.cancelOrder();
+
+                    DisplayHelper.displaySuccess(
+                            "Order cancelled."
+                    );
+
+                    running = false;
                     break;
             }
         }
     }
 
-    // Method to display the current order
+    // Display running subtotal
+    private void displayCurrentTotal() {
+
+        var items = orderManager.getCurrentOrder().getItems();
+
+        double subtotal = items.stream()
+                .mapToDouble(item -> item.getPrice())
+                .sum();
+
+        DisplayHelper.displayOrderTotal(
+                items.size(), subtotal
+        );
+    }
+
+    // Display current order
     private void viewCurrentOrder() {
 
-        // Verify an active order exists
-        if (!orderManager.hasActiveOrder()) {
-            System.out.println("No active order.");
-            return;
-        }
+        DisplayHelper.displayHeader("Order Summary");
 
-        Order order = orderManager.getCurrentOrder();
-        List<MenuItem> items = order.getItems();
+        var items = orderManager.getCurrentOrder().getItems();
 
-        System.out.println("\n========== CURRENT ORDER ==========");
-
-        // Check whether the order is empty
         if (items.isEmpty()) {
-            System.out.println("Your order is empty.");
+
+            System.out.println("\nYour order is empty.");
+
+        } else {
+
+            for (int i = 0; i < items.size(); i++) {
+
+                var item = items.get(i);
+
+                System.out.printf(
+                        "%n(%d) %s%n",
+                        i + 1,
+                        item.getDescription()
+                );
+
+                System.out.printf(
+                        "    Price: $%.2f%n",
+                        item.getPrice()
+                );
+            }
+        }
+
+        displayCurrentTotal();
+    }
+
+    // Remove item from current order
+    private void removeItem() {
+
+        DisplayHelper.displayHeader("Remove Item");
+
+        var items = orderManager.getCurrentOrder().getItems();
+
+        if (items.isEmpty()) {
+
+            DisplayHelper.displayError(
+                    "Your order is empty."
+            );
+
             return;
         }
 
-        // Display each item and its price
         for (int i = 0; i < items.size(); i++) {
 
-            MenuItem item = items.get(i);
+            var item = items.get(i);
 
-            System.out.printf(
-                    "%d) %s - $%.2f%n",
+            DisplayHelper.displayMenuOption(
                     i + 1,
                     item.getDescription(),
                     item.getPrice()
             );
         }
 
-        // Display order pricing
-        System.out.println("-----------------------------------");
-        System.out.printf("Subtotal: $%.2f%n", order.getSubtotal());
-        System.out.printf("Tax: $%.2f%n", order.getTax());
-        System.out.printf("Total: $%.2f%n", order.getTotal());
-        System.out.println("===================================");
-    }
+        System.out.println();
 
-    // Method to remove an item from the current order
-    private void removeOrderItem() {
+        DisplayHelper.displayMenuOption(
+                0, "Return to Order"
+        );
 
-        // Verify an active order exists
-        if (!orderManager.hasActiveOrder()) {
-            System.out.println("No active order.");
-            return;
-        }
+        DisplayHelper.displayDivider();
 
-        Order order = orderManager.getCurrentOrder();
-        List<MenuItem> items = order.getItems();
-
-        // Prevent removal from an empty order
-        if (items.isEmpty()) {
-            System.out.println("Your order is empty.");
-            return;
-        }
-
-        // Display available items
-        viewCurrentOrder();
-
-        System.out.println("0) Go Back");
-
-        // Retrieve and validate customer selection
         int choice = inputHelper.getIntInRange(
-                "Select an item to remove: ", 0, items.size()
+                "> Select item to remove: ",
+                0,
+                items.size()
         );
 
         if (choice == 0) {
             return;
         }
 
-        MenuItem selectedItem = items.get(choice - 1);
+        var item = items.get(choice - 1);
 
-        // Confirm item removal
-        if (inputHelper.getYesNo("Remove selected item?")) {
+        orderManager.removeItem(item);
 
-            orderManager.removeItem(selectedItem);
+        DisplayHelper.displaySuccess(
+                "Item removed from your order!"
+        );
 
-            System.out.println("Item removed successfully!");
-        }
-    }
-
-    // Method to cancel the current order
-    private boolean cancelOrder() {
-
-        // Confirm order cancellation
-        if (inputHelper.getYesNo("Are you sure you want to cancel?")) {
-
-            orderManager.cancelOrder();
-
-            System.out.println("Order cancelled successfully!");
-
-            return true;
-        }
-
-        return false;
+        displayCurrentTotal();
     }
 }

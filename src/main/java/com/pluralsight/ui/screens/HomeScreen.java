@@ -1,6 +1,7 @@
 package com.pluralsight.ui.screens;
 
 import com.pluralsight.services.OrderManager;
+import com.pluralsight.ui.DisplayHelper;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
 
@@ -24,6 +25,7 @@ public class HomeScreen implements Screen {
         this.orderHistoryScreen = orderHistoryScreen;
     }
 
+
     // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
@@ -32,33 +34,57 @@ public class HomeScreen implements Screen {
 
         while (running) {
 
-            System.out.println("\n===== SUJU'S CAFE SHOP =====");
-            System.out.println("1) New Order");
-            System.out.println("2) View Order History");
-            System.out.println("0) Exit");
-            System.out.println("============================");
+            DisplayHelper.displayLoading("Loading...");
+
+            DisplayHelper.displayCoffeeArt();
+            DisplayHelper.displayHeader("Suju's Cafe Shop");
+            DisplayHelper.displayCentered("Established 1992", 48);
+            DisplayHelper.displayDecorativeDivider();
+
+            System.out.println("\nWhat would you like to do?\n");
+
+            DisplayHelper.displayMenuOption(1, "☕ New Order");
+            DisplayHelper.displayMenuOption(2, "📋 View Order History");
+            DisplayHelper.displayMenuOption(0, "👋 Exit");
+
+            DisplayHelper.displayDivider();
 
             int choice = inputHelper.getIntInRange(
-                    "Select an option: ", 0, 2
+                    "> Enter choice (0-2): ", 0, 2
             );
 
             switch (choice) {
 
                 case 1:
+                    DisplayHelper.displayLoading("☕ Loading new order...");
+
                     orderManager.createOrder();
-                    System.out.println("New order created successfully!");
+
+                    DisplayHelper.displaySuccess(
+                            "New order created successfully!"
+                    );
+
                     orderScreen.displayScreen();
                     break;
 
                 case 2:
+                    DisplayHelper.displayLoading("📋 Loading order history...");
+
                     orderHistoryScreen.displayScreen();
                     break;
 
                 case 0:
-                    running = false;
-                    System.out.println(
-                            "Thank you for visiting Suju's Cafe Shop!"
+                    DisplayHelper.displayLoading("Closing Suju's Cafe Shop...");
+
+                    DisplayHelper.displayDivider();
+
+                    DisplayHelper.displayCentered(
+                            "Thank you for visiting Suju's Cafe Shop!", 48
                     );
+
+                    DisplayHelper.displayDivider();
+
+                    running = false;
                     break;
             }
         }
