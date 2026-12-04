@@ -1,9 +1,8 @@
 package com.pluralsight.ui.screens;
 
+import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
-
-import com.pluralsight.services.OrderManager;
 
 public class HomeScreen implements Screen {
 
@@ -11,43 +10,56 @@ public class HomeScreen implements Screen {
     private final InputHelper inputHelper;
     private final OrderManager orderManager;
     private final OrderScreen orderScreen;
+    private final OrderHistoryScreen orderHistoryScreen;
 
     // Constructor
-    public HomeScreen(InputHelper inputHelper, OrderManager orderManager, OrderScreen orderScreen) {
+    public HomeScreen(InputHelper inputHelper,
+                      OrderManager orderManager,
+                      OrderScreen orderScreen,
+                      OrderHistoryScreen orderHistoryScreen) {
+
         this.inputHelper = inputHelper;
         this.orderManager = orderManager;
         this.orderScreen = orderScreen;
+        this.orderHistoryScreen = orderHistoryScreen;
     }
 
-    // Overrides Screen's displayScreen method
+    // Override Screen's displayScreen method
     @Override
     public void displayScreen() {
 
-        while (true) {
+        boolean running = true;
+
+        while (running) {
 
             System.out.println("\n===== SUJU'S CAFE SHOP =====");
             System.out.println("1) New Order");
+            System.out.println("2) View Order History");
             System.out.println("0) Exit");
             System.out.println("============================");
 
-            // Retrieve and validate customer input
             int choice = inputHelper.getIntInRange(
-                    "Select an option: ", 0, 1
+                    "Select an option: ", 0, 2
             );
 
-            // Exit the application
-            if (choice == 0) {
-                System.out.println("Thank you for visiting Suju's!");
-                return;
-            }
+            switch (choice) {
 
-            // Create a new customer order
-            if (choice == 1) {
-                orderManager.createOrder();
-                System.out.println("New order created successfully!");
+                case 1:
+                    orderManager.createOrder();
+                    System.out.println("New order created successfully!");
+                    orderScreen.displayScreen();
+                    break;
 
-                // Navigate to the order screen
-                orderScreen.displayScreen();
+                case 2:
+                    orderHistoryScreen.displayScreen();
+                    break;
+
+                case 0:
+                    running = false;
+                    System.out.println(
+                            "Thank you for visiting Suju's Cafe Shop!"
+                    );
+                    break;
             }
         }
     }

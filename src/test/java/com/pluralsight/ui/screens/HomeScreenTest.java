@@ -1,5 +1,6 @@
 package com.pluralsight.ui.screens;
 
+import com.pluralsight.receipts.ReceiptReader;
 import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.InputHelper;
 import com.pluralsight.ui.Screen;
@@ -21,6 +22,7 @@ class HomeScreenTest {
     private PrintStream originalOut;
     private OrderManager orderManager;
     private boolean orderScreenDisplayed;
+    private boolean orderHistoryScreenDisplayed;
 
     // Set up test dependencies
     @BeforeEach
@@ -33,6 +35,7 @@ class HomeScreenTest {
 
         orderManager = new OrderManager();
         orderScreenDisplayed = false;
+        orderHistoryScreenDisplayed = false;
     }
 
     // Restore original console output
@@ -70,11 +73,24 @@ class HomeScreenTest {
             }
         };
 
+        // Simulate navigation to OrderHistoryScreen
+        OrderHistoryScreen orderHistoryScreen = new OrderHistoryScreen(
+                inputHelper,
+                new ReceiptReader()
+        ) {
+
+            @Override
+            public void displayScreen() {
+                orderHistoryScreenDisplayed = true;
+            }
+        };
+
         // Return the initialized HomeScreen
         return new HomeScreen(
                 inputHelper,
                 orderManager,
-                orderScreen
+                orderScreen,
+                orderHistoryScreen
         );
     }
 
@@ -90,6 +106,7 @@ class HomeScreenTest {
 
         assertTrue(result.contains("SUJU'S CAFE SHOP"));
         assertTrue(result.contains("1) New Order"));
+        assertTrue(result.contains("2) View Order History"));
         assertTrue(result.contains("0) Exit"));
     }
 
@@ -114,6 +131,44 @@ class HomeScreenTest {
         screen.displayScreen();
 
         assertTrue(orderScreenDisplayed);
+        assertFalse(orderHistoryScreenDisplayed);
+    }
+
+    // Test navigation to the order history screen
+    @Test
+    void testNavigateToOrderHistoryScreen() {
+
+        HomeScreen screen = createScreen("2\n0\n");
+
+        screen.displayScreen();
+
+        assertTrue(orderHistoryScreenDisplayed);
+        assertFalse(orderScreenDisplayed);
+    }
+
+    // Test viewing order history without creating a new order
+    @Test
+    void testOrderHistoryDoesNotCreateOrder() {
+
+        HomeScreen screen = createScreen("2\n0\n");
+
+        screen.displayScreen();
+
+        assertTrue(orderHistoryScreenDisplayed);
+        assertFalse(orderManager.hasActiveOrder());
+    }
+
+    // Test creating a new order after viewing order history
+    @Test
+    void testCreateOrderAfterViewingHistory() {
+
+        HomeScreen screen = createScreen("2\n1\n0\n");
+
+        screen.displayScreen();
+
+        assertTrue(orderHistoryScreenDisplayed);
+        assertTrue(orderScreenDisplayed);
+        assertTrue(orderManager.hasActiveOrder());
     }
 
     // Test that the customer can exit the application
@@ -125,11 +180,12 @@ class HomeScreenTest {
         screen.displayScreen();
 
         assertTrue(output.toString().contains(
-                "Thank you for visiting Suju's!"
+                "Thank you for visiting Suju's Cafe Shop!"
         ));
 
         assertFalse(orderManager.hasActiveOrder());
         assertFalse(orderScreenDisplayed);
+        assertFalse(orderHistoryScreenDisplayed);
     }
 
     // Test that invalid input is handled
