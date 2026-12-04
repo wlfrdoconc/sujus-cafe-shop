@@ -231,4 +231,143 @@ class SandwichCustomizerTest {
         assertEquals(9.75, anotherSandwich.getPrice(), 0.001);
         assertTrue(anotherSandwich.getToppings().isEmpty());
     }
+
+    // Test creating a Bacon Club
+    @Test
+    void testSignatureBaconClub() {
+
+        Sandwich result = customizer.createSignatureSandwich(
+                SignatureSandwichType.BACON_CLUB,
+                Size.MEDIUM,
+                BreadType.WHITE,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        assertNotNull(result);
+        assertEquals(5, result.getToppings().size());
+        assertEquals(3.18, result.getToppingTotal(), 0.001);
+        assertEquals(
+                result.getBasePrice() + 3.18,
+                result.getPrice(), 0.001
+        );
+    }
+
+    // Test creating a Tuna Melt
+    @Test
+    void testSignatureTunaMelt() {
+
+        Sandwich result = customizer.createSignatureSandwich(
+                SignatureSandwichType.TUNA_MELT,
+                Size.MEDIUM,
+                BreadType.SOURDOUGH,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        assertNotNull(result);
+        assertEquals(3, result.getToppings().size());
+        assertEquals(2.48, result.getToppingTotal(), 0.001);
+        assertEquals(
+                result.getBasePrice() + 2.48,
+                result.getPrice(), 0.001
+        );
+    }
+
+    // Test creating a BLT
+    @Test
+    void testSignatureBLT() {
+
+        Sandwich result = customizer.createSignatureSandwich(
+                SignatureSandwichType.BLT,
+                Size.MEDIUM,
+                BreadType.WHITE,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        assertNotNull(result);
+        assertEquals(4, result.getToppings().size());
+        assertEquals(1.59, result.getToppingTotal(), 0.001);
+        assertEquals(
+                result.getBasePrice() + 1.59,
+                result.getPrice(), 0.001
+        );
+    }
+
+    // Test creating a Veggie Delight
+    @Test
+    void testSignatureVeggieDelight() {
+
+        Sandwich result = customizer.createSignatureSandwich(
+                SignatureSandwichType.VEGGIE_DELIGHT,
+                Size.MEDIUM,
+                BreadType.WHEAT,
+                false,
+                IncludedSideType.values()[0]
+        );
+
+        assertNotNull(result);
+        assertEquals(4, result.getToppings().size());
+        assertEquals(1.59, result.getToppingTotal(), 0.001);
+        assertEquals(
+                result.getBasePrice() + 1.59,
+                result.getPrice(), 0.001
+        );
+    }
+
+    // Test further customization of a signature sandwich
+    @Test
+    void testCustomizeSignatureSandwich() {
+
+        Sandwich result = customizer.createSignatureSandwich(
+                SignatureSandwichType.BLT,
+                Size.MEDIUM,
+                BreadType.WHITE,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        double originalPrice = result.getPrice();
+
+        customizer.addTopping(
+                result, ToppingType.EXTRA_CHEESE, 1
+        );
+
+        assertEquals(5, result.getToppings().size());
+        assertEquals(
+                originalPrice + 0.89,
+                result.getPrice(), 0.001
+        );
+    }
+
+    // Test independent signature sandwich objects
+    @Test
+    void testIndependentSignatureSandwiches() {
+
+        Sandwich first = customizer.createSignatureSandwich(
+                SignatureSandwichType.BLT,
+                Size.MEDIUM,
+                BreadType.WHITE,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        Sandwich second = customizer.createSignatureSandwich(
+                SignatureSandwichType.BLT,
+                Size.MEDIUM,
+                BreadType.WHITE,
+                true,
+                IncludedSideType.values()[0]
+        );
+
+        customizer.addTopping(
+                first, ToppingType.EXTRA_CHEESE, 1
+        );
+
+        assertNotSame(first, second);
+        assertEquals(5, first.getToppings().size());
+        assertEquals(4, second.getToppings().size());
+    }
+
 }
