@@ -2,6 +2,7 @@ package com.pluralsight.ui.screens;
 
 import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.InputHelper;
+import com.pluralsight.ui.Screen;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +22,7 @@ class HomeScreenTest {
     private OrderManager orderManager;
     private boolean orderScreenDisplayed;
 
-    // Set up test dependencies and capture console output
+    // Set up test dependencies
     @BeforeEach
     void setUp() {
 
@@ -47,8 +48,17 @@ class HomeScreenTest {
                 new Scanner(input)
         );
 
+        // Create placeholder product screens
+        Screen beverageScreen = () -> {};
+        Screen sandwichScreen = () -> {};
+
         // Simulate navigation to OrderScreen
-        OrderScreen orderScreen = new OrderScreen() {
+        OrderScreen orderScreen = new OrderScreen(
+                inputHelper,
+                orderManager,
+                beverageScreen,
+                sandwichScreen
+        ) {
 
             @Override
             public void displayScreen() {
@@ -56,6 +66,7 @@ class HomeScreenTest {
             }
         };
 
+        // Return the initialized HomeScreen
         return new HomeScreen(
                 inputHelper,
                 orderManager,
