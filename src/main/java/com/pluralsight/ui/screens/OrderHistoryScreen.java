@@ -33,41 +33,38 @@ public class OrderHistoryScreen implements Screen {
             DisplayHelper.displayCoffeeArt();
             DisplayHelper.displayHeader("Order History");
 
-            System.out.println("\nPrevious Orders\n");
-
             try {
 
                 List<Path> receipts = receiptReader.getReceiptFiles();
 
+                DisplayHelper.displayBoxedHeader("Previous Orders");
+
                 if (receipts.isEmpty()) {
 
-                    System.out.println(
-                            "No previous orders found."
-                    );
+                    System.out.println("No previous orders found.");
 
-                    DisplayHelper.displayDivider();
+                } else {
 
-                    inputHelper.getString(
-                            "\n> Press ENTER to return to Home..."
-                    );
+                    for (int i = 0; i < receipts.size(); i++) {
 
-                    return;
+                        DisplayHelper.displayBoxedOption(
+                                i + 1,
+                                receipts.get(i)
+                                        .getFileName()
+                                        .toString()
+                        );
+                    }
                 }
 
-                for (int i = 0; i < receipts.size(); i++) {
-
-                    DisplayHelper.displayMenuOption(
-                            i + 1,
-                            receipts.get(i)
-                                    .getFileName()
-                                    .toString()
-                    );
-                }
-
-                System.out.println();
-
-                DisplayHelper.displayMenuOption(
+                DisplayHelper.displayBoxedOption(
                         0, "Return to Home"
+                );
+
+                DisplayHelper.displayBoxedDivider();
+
+                System.out.printf(
+                        "Total receipts: %d%n",
+                        receipts.size()
                 );
 
                 DisplayHelper.displayDivider();
@@ -80,27 +77,17 @@ public class OrderHistoryScreen implements Screen {
 
                 if (choice == 0) {
 
+                    DisplayHelper.displayLoading(
+                            "Returning to home..."
+                    );
+
                     running = false;
 
                 } else {
 
-                    DisplayHelper.displayLoading(
-                            "📋 Loading receipt..."
-                    );
-
                     Path selectedReceipt = receipts.get(choice - 1);
 
-                    DisplayHelper.displayHeader("Receipt Details");
-
-                    System.out.println(
-                            receiptReader.readReceipt(selectedReceipt)
-                    );
-
-                    DisplayHelper.displayDivider();
-
-                    inputHelper.getString(
-                            "\n> Press ENTER to continue..."
-                    );
+                    displayReceipt(selectedReceipt);
                 }
 
             } catch (IOException e) {
@@ -112,5 +99,25 @@ public class OrderHistoryScreen implements Screen {
                 running = false;
             }
         }
+    }
+
+    // Display selected receipt
+    private void displayReceipt(Path selectedReceipt) throws IOException {
+
+        DisplayHelper.displayLoading(
+                "📋 Loading receipt..."
+        );
+
+        DisplayHelper.displayHeader("Receipt Details");
+
+        System.out.println(
+                receiptReader.readReceipt(selectedReceipt)
+        );
+
+        DisplayHelper.displayDecorativeDivider();
+
+        inputHelper.getString(
+                "\n> Press ENTER to continue..."
+        );
     }
 }

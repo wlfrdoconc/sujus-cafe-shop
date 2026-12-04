@@ -1,6 +1,6 @@
 package com.pluralsight.ui.screens;
 
-import com.pluralsight.enumerations.SideType;
+import com.pluralsight.enumerations.sandwiches.SideType;
 import com.pluralsight.models.Side;
 import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.DisplayHelper;
@@ -52,13 +52,17 @@ public class SideScreen implements Screen {
                     0, "Return to Order"
             );
 
-            DisplayHelper.displayDivider();
+            displayCurrentTotal();
 
             int choice = inputHelper.getIntInRange(
                     "> Enter choice: ", 0, sides.length
             );
 
             if (choice == 0) {
+
+                DisplayHelper.displayLoading(
+                        "Returning to order..."
+                );
 
                 running = false;
 
@@ -74,6 +78,11 @@ public class SideScreen implements Screen {
 
                 DisplayHelper.displaySuccess(
                         "Side added to your order!"
+                );
+
+                System.out.printf(
+                        "Item price: $%.2f%n",
+                        side.getPrice()
                 );
 
                 displayCurrentTotal();

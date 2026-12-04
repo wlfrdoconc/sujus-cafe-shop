@@ -41,29 +41,24 @@ public class CheckoutScreen implements Screen {
         }
 
         DisplayHelper.displayCoffeeArt();
-        DisplayHelper.displayHeader("Suju's Cafe Shop");
-
-        DisplayHelper.displayCentered(
-                "Established 1992", 48
-        );
-
-        DisplayHelper.displayDecorativeDivider();
+        DisplayHelper.displayHeader("Order Summary");
 
         System.out.println(
                 receiptFormatter.formatReceipt(order)
         );
 
-        DisplayHelper.displayHeader("Checkout");
+        DisplayHelper.displayBoxedHeader("Checkout");
 
-        System.out.println(
-                "\nWould you like to complete your order?\n"
-        );
+        DisplayHelper.displayBoxedOption(
+                1, "Confirm Order");
 
-        DisplayHelper.displayMenuOption(1, "✅ Confirm Order");
-        DisplayHelper.displayMenuOption(2, "Return to Order");
-        DisplayHelper.displayMenuOption(0, "❌ Cancel Order");
+        DisplayHelper.displayBoxedOption(
+                2, "Return to Order");
 
-        DisplayHelper.displayDivider();
+        DisplayHelper.displayBoxedOption(
+                0, "Cancel Order");
+
+        DisplayHelper.displayBoxedDivider();
 
         int choice = inputHelper.getIntInRange(
                 "> Enter choice (0-2): ", 0, 2
@@ -110,11 +105,21 @@ public class CheckoutScreen implements Screen {
 
             orderManager.checkout();
 
+            DisplayHelper.displayCoffeeArt();
+
+            DisplayHelper.displayHeader(
+                    "Order Complete"
+            );
+
             DisplayHelper.displaySuccess(
                     "Order completed successfully!"
             );
 
-            DisplayHelper.displayCoffeeArt();
+            System.out.println(
+                    "Receipt saved successfully."
+            );
+
+            System.out.println();
 
             DisplayHelper.displayDecorativeDivider();
 
@@ -122,11 +127,11 @@ public class CheckoutScreen implements Screen {
                     "Thank you for visiting Suju's!", 48
             );
 
-            DisplayHelper.displayDecorativeDivider();
-
-            System.out.println(
-                    "\nReceipt saved successfully."
+            DisplayHelper.displayCentered(
+                    "We hope to see you again!", 48
             );
+
+            DisplayHelper.displayDecorativeDivider();
 
             inputHelper.getString(
                     "\n> Press ENTER to return to Home..."
