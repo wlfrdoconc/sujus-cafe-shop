@@ -36,8 +36,7 @@ public class BeverageCustomizer {
         Size size = selectEnum(
                 "Choose Size", Size.values());
 
-        Temperature temperature = selectEnum(
-                "Choose Temperature", Temperature.values());
+        Temperature temperature = selectTemperature();
 
         MilkType milk = selectEnum(
                 "Choose Milk", MilkType.values());
@@ -46,6 +45,7 @@ public class BeverageCustomizer {
 
         DisplayHelper.displayBoxedOption(1, "Yes");
         DisplayHelper.displayBoxedOption(2, "No");
+
         DisplayHelper.displayBoxedDivider();
 
         boolean decaf = inputHelper.getIntInRange(
@@ -68,8 +68,7 @@ public class BeverageCustomizer {
         Size size = selectEnum(
                 "Choose Size", Size.values());
 
-        Temperature temperature = selectEnum(
-                "Choose Temperature", Temperature.values());
+        Temperature temperature = selectTemperature();
 
         MilkType milk = selectEnum(
                 "Choose Milk", MilkType.values());
@@ -109,7 +108,8 @@ public class BeverageCustomizer {
         MilkType milk = selectEnum(
                 "Choose Milk", MilkType.values());
 
-        Frappe frappe = customizeFrappe(type, size, milk);
+        Frappe frappe = customizeFrappe(
+                type, size, milk);
 
         customizeAddOns(frappe);
 
@@ -128,11 +128,102 @@ public class BeverageCustomizer {
         MilkType milk = selectEnum(
                 "Choose Milk", MilkType.values());
 
-        Smoothie smoothie = customizeSmoothie(type, size, milk);
+        Smoothie smoothie = customizeSmoothie(
+                type, size, milk);
 
         customizeAddOns(smoothie);
 
         return smoothie;
+    }
+
+    // Method to customize a signature beverage
+    public Beverage customizeSignatureBeverage() {
+
+        validateInputHelper();
+
+        DisplayHelper.displayBoxedHeader(
+                "Signature Beverages");
+
+        SignatureBeverageType[] types =
+                SignatureBeverageType.values();
+
+        for (int i = 0; i < types.length; i++) {
+
+            DisplayHelper.displayBoxedOption(
+                    i + 1, formatName(types[i]));
+        }
+
+        DisplayHelper.displayBoxedOption(
+                0, "Return to Beverage Menu");
+
+        DisplayHelper.displayBoxedDivider();
+
+        int choice = inputHelper.getIntInRange(
+                "> Enter choice: ", 0, types.length);
+
+        if (choice == 0) {
+            return null;
+        }
+
+        SignatureBeverageType type = types[choice - 1];
+
+        Size size = selectEnum(
+                "Choose Size", Size.values());
+
+        Temperature temperature = selectTemperature();
+
+        Beverage beverage = createSignatureBeverage(
+                type, size, temperature);
+
+        DisplayHelper.displayHeader(
+                "Signature Beverage");
+
+        System.out.println(beverage.getDescription());
+
+        System.out.printf(
+                "Current beverage price: $%.2f%n",
+                beverage.getPrice());
+
+        DisplayHelper.displayDivider();
+
+        DisplayHelper.displayMenuOption(
+                1, "Customize Add-Ons");
+
+        DisplayHelper.displayMenuOption(
+                0, "Continue");
+
+        int customize = inputHelper.getIntInRange(
+                "> Enter choice: ", 0, 1);
+
+        if (customize == 1) {
+            customizeAddOns(beverage);
+        }
+
+        DisplayHelper.displayHeader(
+                "Beverage Summary");
+
+        System.out.println(beverage.getDescription());
+
+        System.out.printf(
+                "Beverage price: $%.2f%n",
+                beverage.getPrice());
+
+        DisplayHelper.displayDivider();
+
+        DisplayHelper.displayMenuOption(
+                1, "✅ Confirm Beverage");
+
+        DisplayHelper.displayMenuOption(
+                0, "❌ Cancel Beverage");
+
+        int confirm = inputHelper.getIntInRange(
+                "> Enter choice: ", 0, 1);
+
+        if (confirm == 0) {
+            return null;
+        }
+
+        return beverage;
     }
 
     // ==================== BEVERAGE CREATION ====================
@@ -145,7 +236,8 @@ public class BeverageCustomizer {
             MilkType milk,
             boolean decaf) {
 
-        return new Coffee(type, size, temperature, milk, decaf);
+        return new Coffee(
+                type, size, temperature, milk, decaf);
     }
 
     // Method to create a customized tea
@@ -156,7 +248,8 @@ public class BeverageCustomizer {
             MilkType milk,
             int sweetness) {
 
-        return new Tea(type, size, temperature, milk, sweetness);
+        return new Tea(
+                type, size, temperature, milk, sweetness);
     }
 
     // Method to create a customized frappe
@@ -190,6 +283,7 @@ public class BeverageCustomizer {
         switch (type) {
 
             case VANILLA_LATTE -> {
+
                 beverage = customizeCoffee(
                         CoffeeType.CAFFE_LATTE,
                         size,
@@ -197,10 +291,14 @@ public class BeverageCustomizer {
                         MilkType.WHOLE,
                         false);
 
-                addAddOn(beverage, AddOnType.VANILLA_SYRUP, 1);
+                addAddOn(
+                        beverage,
+                        AddOnType.VANILLA_SYRUP,
+                        1);
             }
 
             case CARAMEL_MOCHA -> {
+
                 beverage = customizeCoffee(
                         CoffeeType.MOCHA,
                         size,
@@ -208,10 +306,14 @@ public class BeverageCustomizer {
                         MilkType.WHOLE,
                         false);
 
-                addAddOn(beverage, AddOnType.CARAMEL_SYRUP, 1);
+                addAddOn(
+                        beverage,
+                        AddOnType.CARAMEL_SYRUP,
+                        1);
             }
 
             case DIRTY_CHAI -> {
+
                 beverage = customizeTea(
                         TeaType.CHAI_LATTE,
                         size,
@@ -219,10 +321,14 @@ public class BeverageCustomizer {
                         MilkType.WHOLE,
                         100);
 
-                addAddOn(beverage, AddOnType.ESPRESSO_SHOT, 1);
+                addAddOn(
+                        beverage,
+                        AddOnType.ESPRESSO_SHOT,
+                        1);
             }
 
             case OAT_MILK_MATCHA -> {
+
                 beverage = customizeTea(
                         TeaType.MATCHA_LATTE,
                         size,
@@ -247,7 +353,8 @@ public class BeverageCustomizer {
 
         while (running) {
 
-            DisplayHelper.displayBoxedHeader("Choose Add-Ons");
+            DisplayHelper.displayBoxedHeader(
+                    "Choose Add-Ons");
 
             AddOnType[] addOns = AddOnType.values();
 
@@ -284,7 +391,8 @@ public class BeverageCustomizer {
                         addOns[choice - 1],
                         quantity);
 
-                DisplayHelper.displaySuccess("Add-on added!");
+                DisplayHelper.displaySuccess(
+                        "Add-on added!");
             }
         }
     }
@@ -303,7 +411,9 @@ public class BeverageCustomizer {
     }
 
     // Method to remove a beverage add-on
-    public void removeAddOn(Beverage beverage, AddOn addOn) {
+    public void removeAddOn(
+            Beverage beverage,
+            AddOn addOn) {
 
         validateBeverage(beverage);
 
@@ -312,14 +422,22 @@ public class BeverageCustomizer {
 
     // ==================== HELPER METHODS ====================
 
+    // Select an applicable temperature
+    private Temperature selectTemperature() {
+
+        return selectEnum(
+                "Choose Temperature",
+                new Temperature[]{
+                        Temperature.HOT,
+                        Temperature.ICED
+                });
+    }
+
     // Generic method to select an enum option
     private <T extends Enum<T>> T selectEnum(
             String title, T[] values) {
 
-        if (inputHelper == null) {
-            throw new IllegalStateException(
-                    "InputHelper has not been initialized");
-        }
+        validateInputHelper();
 
         DisplayHelper.displayBoxedHeader(title);
 
@@ -342,6 +460,16 @@ public class BeverageCustomizer {
     private String formatName(Enum<?> value) {
 
         return value.name().replace("_", " ");
+    }
+
+    // Helper method to validate input helper
+    private void validateInputHelper() {
+
+        if (inputHelper == null) {
+
+            throw new IllegalStateException(
+                    "InputHelper has not been initialized");
+        }
     }
 
     // Helper method to validate a beverage
