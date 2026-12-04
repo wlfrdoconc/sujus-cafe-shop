@@ -60,6 +60,23 @@ public class SandwichScreen implements Screen {
 
         // Customize sandwich toppings
         customizeToppings(sandwich);
+
+        // Order integration
+        // Display the completed sandwich
+        System.out.println("\n========== SANDWICH SUMMARY ==========");
+        System.out.println(sandwich.getDescription());
+        System.out.printf("Total: $%.2f%n", sandwich.getPrice());
+
+        // Confirm and add the sandwich to the current order
+        if (inputHelper.getYesNo("Add sandwich to order?")) {
+
+            orderManager.addItem(sandwich);
+
+            System.out.println("Sandwich added successfully!");
+
+        } else {
+            System.out.println("Sandwich order cancelled.");
+        }
     }
 
     // Topping customization
