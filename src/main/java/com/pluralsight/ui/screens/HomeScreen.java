@@ -12,11 +12,13 @@ public class HomeScreen implements Screen {
     // Instance variables
     private final InputHelper inputHelper;
     private final OrderManager orderManager;
+    private final OrderScreen orderScreen;
 
     // Constructor
-    public HomeScreen(InputHelper inputHelper, OrderManager orderManager) {
+    public HomeScreen(InputHelper inputHelper, OrderManager orderManager, OrderScreen orderScreen) {
         this.inputHelper = inputHelper;
         this.orderManager = orderManager;
+        this.orderScreen = orderScreen;
     }
 
     // Overrides Screen's displayScreen method
@@ -45,6 +47,9 @@ public class HomeScreen implements Screen {
             if (choice == 1) {
                 orderManager.createOrder();
                 System.out.println("New order created successfully!");
+
+                // Navigate to the order screen
+                orderScreen.displayScreen();
             }
         }
     }
