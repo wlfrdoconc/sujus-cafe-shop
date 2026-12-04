@@ -1,18 +1,18 @@
 package com.pluralsight.ui;
 
-import com.pluralsight.services.OrderManager;
-import com.pluralsight.services.BeverageCustomizer;
-import com.pluralsight.services.SandwichCustomizer;
 import com.pluralsight.receipts.ReceiptFormatter;
 import com.pluralsight.receipts.ReceiptWriter;
+import com.pluralsight.receipts.ReceiptReader;
+import com.pluralsight.services.BeverageCustomizer;
+import com.pluralsight.services.SandwichCustomizer;
+import com.pluralsight.services.OrderManager;
 import com.pluralsight.ui.screens.*;
 
 import java.util.Scanner;
 
-// Class responsible for initializing and coordinating the user interface
 public class UserInterface {
 
-    // Shared application dependencies
+    // Instance variables
     private final InputHelper inputHelper;
     private final OrderManager orderManager;
     private final BeverageCustomizer beverageCustomizer;
@@ -23,50 +23,46 @@ public class UserInterface {
         this(new Scanner(System.in));
     }
 
-    // Constructor supporting simulated customer input
+    // Constructor
     public UserInterface(Scanner scanner) {
 
-        // Initialize shared input handling
         this.inputHelper = new InputHelper(scanner);
-
-        // Initialize application services
         this.orderManager = new OrderManager();
         this.beverageCustomizer = new BeverageCustomizer();
         this.sandwichCustomizer = new SandwichCustomizer();
     }
 
-    // Method to launch the application
+    // Method to run the application
     public void run() {
 
-        // Initialize beverage screen
+        ReceiptFormatter receiptFormatter = new ReceiptFormatter();
+        ReceiptWriter receiptWriter = new ReceiptWriter();
+        ReceiptReader receiptReader = new ReceiptReader();
+
         BeverageScreen beverageScreen = new BeverageScreen(
                 inputHelper,
                 beverageCustomizer,
                 orderManager
         );
 
-        // Initialize sandwich screen
         SandwichScreen sandwichScreen = new SandwichScreen(
                 inputHelper,
                 sandwichCustomizer,
                 orderManager
         );
 
-        // Initialize side screen
         SideScreen sideScreen = new SideScreen(
                 inputHelper,
                 orderManager
         );
 
-        // Initialize checkout screen
         CheckoutScreen checkoutScreen = new CheckoutScreen(
                 inputHelper,
                 orderManager,
-                new ReceiptFormatter(),
-                new ReceiptWriter()
+                receiptFormatter,
+                receiptWriter
         );
 
-        // Initialize order screen
         OrderScreen orderScreen = new OrderScreen(
                 inputHelper,
                 orderManager,
@@ -76,26 +72,18 @@ public class UserInterface {
                 checkoutScreen
         );
 
-        // Initialize home screen
+        OrderHistoryScreen orderHistoryScreen = new OrderHistoryScreen(
+                inputHelper,
+                receiptReader
+        );
+
         HomeScreen homeScreen = new HomeScreen(
                 inputHelper,
                 orderManager,
-                orderScreen
+                orderScreen,
+                orderHistoryScreen
         );
 
-        // Launch the application
         homeScreen.displayScreen();
-    }
-
-    // Method to display a horizontal separator
-    public static void printSeparator() {
-        System.out.println("========================================");
-    }
-
-    // Method to display a formatted screen title
-    public static void printTitle(String title) {
-        printSeparator();
-        System.out.println(title);
-        printSeparator();
     }
 }

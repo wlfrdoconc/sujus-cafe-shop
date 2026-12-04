@@ -6,87 +6,152 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class UserInterfaceTest {
 
     // Instance variables
-    private UserInterface userInterface;
-    private ByteArrayOutputStream outputStream;
-    private PrintStream originalOutput;
+    private ByteArrayOutputStream output;
+    private PrintStream originalOut;
 
-    // Initialize the user interface before each test
+    // Set up test dependencies
     @BeforeEach
     void setUp() {
 
-        userInterface = new UserInterface();
+        output = new ByteArrayOutputStream();
+        originalOut = System.out;
 
-        // Preserve the original console output
-        originalOutput = System.out;
-
-        // Create a stream to capture console output
-        outputStream = new ByteArrayOutputStream();
-
-        // Redirect console output to the test stream
-        System.setOut(new PrintStream(outputStream));
+        System.setOut(new PrintStream(output));
     }
 
-    // Restore the original console output after each test
+    // Restore original console output
     @AfterEach
     void tearDown() {
-        System.setOut(originalOutput);
+        System.setOut(originalOut);
     }
 
-    // Test launching the application
-    @Test
-    void testRun() {
+    // Helper method to simulate customer input
+    private UserInterface createUserInterface(String input) {
 
-        // Act
+        return new UserInterface(new Scanner(input));
+    }
+
+    // Test initializing the user interface
+    @Test
+    void testInitializeUserInterface() {
+
+        UserInterface userInterface = createUserInterface("0\n");
+
+        assertNotNull(userInterface);
+    }
+
+    // Test displaying the home menu
+    @Test
+    void testDisplayHomeScreen() {
+
+        UserInterface userInterface = createUserInterface("0\n");
+
         userInterface.run();
 
-        // Retrieve the captured console output
-        String result = outputStream.toString();
+        String result = output.toString();
 
-        // Assert
-        assertTrue(result.contains("Welcome to Suju's Coffee & Tea!"));
+        assertTrue(result.contains("SUJU'S CAFE SHOP"));
+        assertTrue(result.contains("1) New Order"));
+        assertTrue(result.contains("2) View Order History"));
+        assertTrue(result.contains("0) Exit"));
     }
 
-    // Test displaying a horizontal separator
+    // Test exiting the application
     @Test
-    void testPrintSeparator() {
+    void testExitApplication() {
 
-        // Act
-        UserInterface.printSeparator();
+        UserInterface userInterface = createUserInterface("0\n");
 
-        String result = outputStream.toString();
+        userInterface.run();
 
-        // Assert
-        assertEquals(
-                "========================================",
-                result.strip()
+        assertTrue(output.toString().contains(
+                "Thank you for visiting Suju's Cafe Shop!"
+        ));
+    }
+
+    // Test creating a new order
+    @Test
+    void testCreateNewOrder() {
+
+        UserInterface userInterface = createUserInterface(
+                "1\n0\n0\n0\n"
         );
+
+        userInterface.run();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("New order created successfully!"));
+        assertTrue(result.contains("NEW ORDER"));
     }
 
-    // Test displaying a formatted screen title
+    // Test navigating to order history
     @Test
-    void testPrintTitle() {
+    void testViewOrderHistory() {
 
-        // Arrange
-        String title = "HOME MENU";
+        UserInterface userInterface = createUserInterface(
+                "2\n0\n0\n"
+        );
 
-        // Act
-        UserInterface.printTitle(title);
+        userInterface.run();
 
-        String result = outputStream.toString();
+        assertTrue(output.toString().contains("ORDER HISTORY"));
+    }
 
-        // Assert
-        String expectedResult = """
-                ========================================
-                HOME MENU
-                ========================================
-                """;
+    // Test returning from order history and exiting
+    @Test
+    void testReturnFromOrderHistory() {
 
-        assertEquals(expectedResult.strip(), result.strip());
+        UserInterface userInterface = createUserInterface(
+                "2\n0\n0\n"
+        );
+
+        userInterface.run();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("ORDER HISTORY"));
+        assertTrue(result.contains(
+                "Thank you for visiting Suju's Cafe Shop!"
+        ));
+    }
+
+    // Test that viewing history does not create a new order
+    @Test
+    void testOrderHistoryWithoutNewOrder() {
+
+        UserInterface userInterface = createUserInterface(
+                "2\n0\n0\n"
+        );
+
+        userInterface.run();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("ORDER HISTORY"));
+        assertFalse(result.contains("New order created successfully!"));
+    }
+
+    // Test handling invalid home menu input
+    @Test
+    void testInvalidInput() {
+
+        UserInterface userInterface = createUserInterface(
+                "abc\n10\n0\n"
+        );
+
+        userInterface.run();
+
+        String result = output.toString();
+
+        assertTrue(result.contains("Invalid input"));
+        assertTrue(result.contains("Please enter a number between"));
     }
 }
