@@ -15,17 +15,20 @@ public class OrderScreen implements Screen {
     private final OrderManager orderManager;
     private final Screen beverageScreen;
     private final Screen sandwichScreen;
+    private final Screen sideScreen;
 
     // Constructor
     public OrderScreen(InputHelper inputHelper,
                        OrderManager orderManager,
                        Screen beverageScreen,
-                       Screen sandwichScreen) {
+                       Screen sandwichScreen,
+                       Screen sideScreen) {
 
         this.inputHelper = inputHelper;
         this.orderManager = orderManager;
         this.beverageScreen = beverageScreen;
         this.sandwichScreen = sandwichScreen;
+        this.sideScreen = sideScreen;
     }
 
     // Override Screen's displayScreen method
@@ -61,7 +64,7 @@ public class OrderScreen implements Screen {
                     break;
 
                 case 3:
-                    System.out.println("Side screen not implemented yet.");
+                    sideScreen.displayScreen();
                     break;
 
                 case 4:

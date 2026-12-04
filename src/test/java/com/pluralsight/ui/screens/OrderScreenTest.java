@@ -63,11 +63,15 @@ class OrderScreenTest {
         Screen sandwichScreen = () ->
                 sandwichScreenDisplayed = true;
 
+        // Create placeholder side screen
+        Screen sideScreen = () -> {};
+
         return new OrderScreen(
                 inputHelper,
                 orderManager,
                 beverageScreen,
-                sandwichScreen
+                sandwichScreen,
+                sideScreen
         );
     }
 

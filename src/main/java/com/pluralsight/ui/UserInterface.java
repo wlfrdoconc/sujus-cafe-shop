@@ -47,12 +47,16 @@ public class UserInterface {
                 orderManager
         );
 
+        // Initialize side screen
+        SideScreen sideScreen =  new SideScreen(inputHelper, orderManager);
+
         // Initialize order screen
         OrderScreen orderScreen = new OrderScreen(
                 inputHelper,
                 orderManager,
                 beverageScreen,
-                sandwichScreen
+                sandwichScreen,
+                sideScreen
         );
 
         // Initialize home screen

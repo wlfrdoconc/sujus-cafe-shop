@@ -51,13 +51,15 @@ class HomeScreenTest {
         // Create placeholder product screens
         Screen beverageScreen = () -> {};
         Screen sandwichScreen = () -> {};
+        Screen sideScreen = () -> {};
 
         // Simulate navigation to OrderScreen
         OrderScreen orderScreen = new OrderScreen(
                 inputHelper,
                 orderManager,
                 beverageScreen,
-                sandwichScreen
+                sandwichScreen,
+                sideScreen
         ) {
 
             @Override
