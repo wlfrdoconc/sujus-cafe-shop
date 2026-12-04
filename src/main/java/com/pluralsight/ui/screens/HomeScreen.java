@@ -5,8 +5,6 @@ import com.pluralsight.ui.Screen;
 
 import com.pluralsight.services.OrderManager;
 
-// Need to refactor
-
 public class HomeScreen implements Screen {
 
     // Instance variables
