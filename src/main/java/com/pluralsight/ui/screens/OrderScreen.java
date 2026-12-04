@@ -16,19 +16,22 @@ public class OrderScreen implements Screen {
     private final Screen beverageScreen;
     private final Screen sandwichScreen;
     private final Screen sideScreen;
+    private final Screen checkoutScreen;
 
     // Constructor
     public OrderScreen(InputHelper inputHelper,
                        OrderManager orderManager,
                        Screen beverageScreen,
                        Screen sandwichScreen,
-                       Screen sideScreen) {
+                       Screen sideScreen,
+                       Screen checkoutScreen) {
 
         this.inputHelper = inputHelper;
         this.orderManager = orderManager;
         this.beverageScreen = beverageScreen;
         this.sandwichScreen = sandwichScreen;
         this.sideScreen = sideScreen;
+        this.checkoutScreen = checkoutScreen;
     }
 
     // Override Screen's displayScreen method
@@ -76,7 +79,14 @@ public class OrderScreen implements Screen {
                     break;
 
                 case 6:
-                    System.out.println("Checkout screen not implemented yet.");
+                    // Navigate to checkout
+                    checkoutScreen.displayScreen();
+
+                    // Return to HomeScreen after checkout or cancellation
+                    if (!orderManager.hasActiveOrder()) {
+                        return;
+                    }
+
                     break;
 
                 case 0:

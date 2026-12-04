@@ -52,6 +52,7 @@ class HomeScreenTest {
         Screen beverageScreen = () -> {};
         Screen sandwichScreen = () -> {};
         Screen sideScreen = () -> {};
+        Screen checkoutScreen = () -> {};
 
         // Simulate navigation to OrderScreen
         OrderScreen orderScreen = new OrderScreen(
@@ -59,7 +60,8 @@ class HomeScreenTest {
                 orderManager,
                 beverageScreen,
                 sandwichScreen,
-                sideScreen
+                sideScreen,
+                checkoutScreen
         ) {
 
             @Override

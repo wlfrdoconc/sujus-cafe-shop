@@ -3,6 +3,8 @@ package com.pluralsight.ui;
 import com.pluralsight.services.OrderManager;
 import com.pluralsight.services.BeverageCustomizer;
 import com.pluralsight.services.SandwichCustomizer;
+import com.pluralsight.receipts.ReceiptFormatter;
+import com.pluralsight.receipts.ReceiptWriter;
 import com.pluralsight.ui.screens.*;
 
 import java.util.Scanner;
@@ -11,17 +13,20 @@ import java.util.Scanner;
 public class UserInterface {
 
     // Shared application dependencies
-    private final Scanner scanner;
     private final InputHelper inputHelper;
     private final OrderManager orderManager;
     private final BeverageCustomizer beverageCustomizer;
     private final SandwichCustomizer sandwichCustomizer;
 
-    // Constructor
+    // Default constructor
     public UserInterface() {
+        this(new Scanner(System.in));
+    }
+
+    // Constructor supporting simulated customer input
+    public UserInterface(Scanner scanner) {
 
         // Initialize shared input handling
-        this.scanner = new Scanner(System.in);
         this.inputHelper = new InputHelper(scanner);
 
         // Initialize application services
@@ -48,7 +53,18 @@ public class UserInterface {
         );
 
         // Initialize side screen
-        SideScreen sideScreen =  new SideScreen(inputHelper, orderManager);
+        SideScreen sideScreen = new SideScreen(
+                inputHelper,
+                orderManager
+        );
+
+        // Initialize checkout screen
+        CheckoutScreen checkoutScreen = new CheckoutScreen(
+                inputHelper,
+                orderManager,
+                new ReceiptFormatter(),
+                new ReceiptWriter()
+        );
 
         // Initialize order screen
         OrderScreen orderScreen = new OrderScreen(
@@ -56,7 +72,8 @@ public class UserInterface {
                 orderManager,
                 beverageScreen,
                 sandwichScreen,
-                sideScreen
+                sideScreen,
+                checkoutScreen
         );
 
         // Initialize home screen
